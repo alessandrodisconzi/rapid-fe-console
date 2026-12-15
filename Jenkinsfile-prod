@@ -3,7 +3,7 @@ node {
   try {
 
     //sh "git fetch origin"
-    git branch: 'migrazione', url: 'https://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@github.com/alessandrodisconzi/rapid-fe-admin.git'
+    git branch: 'migrazione', url: 'https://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@github.com/alessandrodisconzi/rapid-fe-console.git'
 
     //def lastCommitId = sh(returnStdout: true, script: 'git rev-parse migrazione').trim()
     def lastCommitId = '0'
@@ -12,9 +12,9 @@ node {
     
 
     stage ('Prepare SSL') {
-        sh "mv /var/jenkins_home/workspace/rapid-fe-admin/.htaccess.production /var/jenkins_home/workspace/rapid-fe-admin/.htaccess"
-        sh "mv /var/jenkins_home/workspace/rapid-fe-admin/Dockerfile.production /var/jenkins_home/workspace/rapid-fe-admin/Dockerfile"
-        sh "mv /var/jenkins_home/workspace/rapid-fe-admin/httpd.conf.production /var/jenkins_home/workspace/rapid-fe-admin/httpd.conf"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-console/.htaccess.production /var/jenkins_home/workspace/rapid-fe-console/.htaccess"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-console/Dockerfile.production /var/jenkins_home/workspace/rapid-fe-console/Dockerfile"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-console/httpd.conf.production /var/jenkins_home/workspace/rapid-fe-console/httpd.conf"
     }
 
     stage ('Node Build') {
@@ -33,18 +33,18 @@ node {
     }
 
     stage ('Build Docker image') {
-        sh "rm -rf /app/rapid/rapid-fe-admin/dist"
-        sh "mkdir -p /app/rapid/rapid-fe-admin"
-        sh "mv /var/jenkins_home/workspace/rapid-fe-admin/dist /app/rapid/rapid-fe-admin/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/Dockerfile /app/rapid/rapid-fe-admin/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/.htaccess /app/rapid/rapid-fe-admin/dist/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/httpd.conf /app/rapid/rapid-fe-admin/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/httpd-ssl.conf /app/rapid/rapid-fe-admin/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/server.crt /app/rapid/rapid-fe-admin/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/server.csr /app/rapid/rapid-fe-admin/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/server.key /app/rapid/rapid-fe-admin/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/docker-compose-prod.yml /app/rapid/rapid-fe-admin/"
-        sh "docker build --pull --rm -t rapid-fe:prod /app/rapid/rapid-fe-admin"
+        sh "rm -rf /app/rapid/rapid-fe-console/dist"
+        sh "mkdir -p /app/rapid/rapid-fe-console"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-console/dist /app/rapid/rapid-fe-console/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/Dockerfile /app/rapid/rapid-fe-console/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/.htaccess /app/rapid/rapid-fe-console/dist/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/httpd.conf /app/rapid/rapid-fe-console/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/httpd-ssl.conf /app/rapid/rapid-fe-console/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/server.crt /app/rapid/rapid-fe-console/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/server.csr /app/rapid/rapid-fe-console/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/server.key /app/rapid/rapid-fe-console/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/docker-compose-prod.yml /app/rapid/rapid-fe-console/"
+        sh "docker build --pull --rm -t rapid-fe:prod /app/rapid/rapid-fe-console"
     }
 
     // Controllo dei commit
@@ -53,12 +53,12 @@ node {
         currentBuild.result = 'SUCCESS'
     } else {
         stage ('Restart application') {
-            sh "docker compose -f /app/rapid/rapid-fe-admin/docker-compose-prod.yml up -d --no-deps --force-recreate"
+            sh "docker compose -f /app/rapid/rapid-fe-console/docker-compose-prod.yml up -d --no-deps --force-recreate"
         }
 
         emailext(
-            subject: "Esito della build di rapid-fe-admin-prod: SUCCESS",
-            body: "La compilazione del servizio <strong>rapid-fe-admin-prod</strong> è avvenuto con <strong>SUCCESSO</strong>.<br>Le seguenti modifiche sono state incluse in questa build:<br>${env.CHANGELOG}<br>",
+            subject: "Esito della build di rapid-fe-console-prod: SUCCESS",
+            body: "La compilazione del servizio <strong>rapid-fe-console-prod</strong> è avvenuto con <strong>SUCCESSO</strong>.<br>Le seguenti modifiche sono state incluse in questa build:<br>${env.CHANGELOG}<br>",
             to: "fabio.fuser@gmail.com, fedezorzi@gmail.com",
             from: "rapid@diselsrl.com",
             attachLog: true
@@ -68,8 +68,8 @@ node {
   } catch (Exception e) {
       // Invia una notifica via email in caso di errore
       emailext(
-          subject: "Esito della build di rapid-fe-admin-prod: ERROR",
-          body: "Si è verificato un errore durante l'esecuzione della build di <strong>rapid-fe-admin-prod</strong>.<br/>Dettagli dell'errore: ${e}<br/>Verificare log allegato.",
+          subject: "Esito della build di rapid-fe-console-prod: ERROR",
+          body: "Si è verificato un errore durante l'esecuzione della build di <strong>rapid-fe-console-prod</strong>.<br/>Dettagli dell'errore: ${e}<br/>Verificare log allegato.",
           to: "fabio.fuser@gmail.com, fedezorzi@gmail.com",
           from: "rapid@diselsrl.com",
           attachLog: true
