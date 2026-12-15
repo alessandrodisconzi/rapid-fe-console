@@ -1,3 +1,5 @@
+def project = 'rapid-fe-console'
+
 node {
 
   try {
@@ -12,9 +14,9 @@ node {
     
 
     stage ('Prepare SSL') {
-        sh "mv /var/jenkins_home/workspace/rapid-fe-console/.htaccess.production /var/jenkins_home/workspace/rapid-fe-console/.htaccess"
-        sh "mv /var/jenkins_home/workspace/rapid-fe-console/Dockerfile.production /var/jenkins_home/workspace/rapid-fe-console/Dockerfile"
-        sh "mv /var/jenkins_home/workspace/rapid-fe-console/httpd.conf.production /var/jenkins_home/workspace/rapid-fe-console/httpd.conf"
+        sh "mv /var/jenkins_home/workspace/${project}/.htaccess.production /var/jenkins_home/workspace/${project}/.htaccess"
+        sh "mv /var/jenkins_home/workspace/${project}/Dockerfile.production /var/jenkins_home/workspace/${project}/Dockerfile"
+        sh "mv /var/jenkins_home/workspace/${project}/httpd.conf.production /var/jenkins_home/workspace/${project}/httpd.conf"
     }
 
     stage ('Node Build') {
@@ -33,18 +35,18 @@ node {
     }
 
     stage ('Build Docker image') {
-        sh "rm -rf /app/rapid/rapid-fe-console/dist"
-        sh "mkdir -p /app/rapid/rapid-fe-console"
-        sh "mv /var/jenkins_home/workspace/rapid-fe-console/dist /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/Dockerfile /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/.htaccess /app/rapid/rapid-fe-console/dist/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/httpd.conf /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/httpd-ssl.conf /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/server.crt /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/server.csr /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/server.key /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/docker-compose-prod.yml /app/rapid/rapid-fe-console/"
-        sh "docker build --pull --rm -t rapid-fe:prod /app/rapid/rapid-fe-console"
+        sh "rm -rf /app/rapid/${project}/dist"
+        sh "mkdir -p /app/rapid/${project}"
+        sh "mv /var/jenkins_home/workspace/${project}/dist /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}/Dockerfile /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}/.htaccess /app/rapid/${project}/dist/"
+        sh "cp /var/jenkins_home/workspace/${project}/httpd.conf /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}/httpd-ssl.conf /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}/server.crt /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}/server.csr /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}/server.key /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}/docker-compose-prod.yml /app/rapid/${project}/"
+        sh "docker build --pull --rm -t rapid-fe:prod /app/rapid/${project}"
     }
 
     // Controllo dei commit
@@ -53,12 +55,12 @@ node {
         currentBuild.result = 'SUCCESS'
     } else {
         stage ('Restart application') {
-            sh "docker compose -f /app/rapid/rapid-fe-console/docker-compose-prod.yml up -d --no-deps --force-recreate"
+            sh "docker compose -f /app/rapid/${project}/docker-compose-prod.yml up -d --no-deps --force-recreate"
         }
 
         emailext(
-            subject: "Esito della build di rapid-fe-console-prod: SUCCESS",
-            body: "La compilazione del servizio <strong>rapid-fe-console-prod</strong> è avvenuto con <strong>SUCCESSO</strong>.<br>Le seguenti modifiche sono state incluse in questa build:<br>${env.CHANGELOG}<br>",
+            subject: "Esito della build di ${project}: SUCCESS",
+            body: "La compilazione del servizio <strong>${project}</strong> è avvenuto con <strong>SUCCESSO</strong>.<br>Le seguenti modifiche sono state incluse in questa build:<br>${env.CHANGELOG}<br>",
             to: "fabio.fuser@gmail.com, fedezorzi@gmail.com",
             from: "rapid@diselsrl.com",
             attachLog: true
@@ -68,8 +70,8 @@ node {
   } catch (Exception e) {
       // Invia una notifica via email in caso di errore
       emailext(
-          subject: "Esito della build di rapid-fe-console-prod: ERROR",
-          body: "Si è verificato un errore durante l'esecuzione della build di <strong>rapid-fe-console-prod</strong>.<br/>Dettagli dell'errore: ${e}<br/>Verificare log allegato.",
+          subject: "Esito della build di ${project}: ERROR",
+          body: "Si è verificato un errore durante l'esecuzione della build di <strong>${project}</strong>.<br/>Dettagli dell'errore: ${e}<br/>Verificare log allegato.",
           to: "fabio.fuser@gmail.com, fedezorzi@gmail.com",
           from: "rapid@diselsrl.com",
           attachLog: true

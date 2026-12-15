@@ -3,10 +3,10 @@ version: '3.8'
 name: rapid
 
 services:
-  rapid-fe-admin:
+  rapid-fe-console:
     build: .
-    image: rapid-fe-admin:prod
-    container_name: rapid-fe-admin-prod
+    image: rapid-fe-console:prod
+    container_name: rapid-fe-console-prod
     ports:
       - 443:443
     networks:

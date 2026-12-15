@@ -1,10 +1,10 @@
 name: rapid
 
 services:
-  rapid-fe-admin:
+  rapid-fe-console:
     build: .
-    image: rapid-fe-admin:develop
-    container_name: rapid-fe-admin-dev
+    image: rapid-fe-console:develop
+    container_name: rapid-fe-console-dev
     volumes:
       - './data:/DOCUMENTI'
     networks:
