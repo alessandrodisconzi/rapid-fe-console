@@ -6,7 +6,7 @@ node {
 
     // npm run build compila sempre il file .env.production, quindi in sviluppo lo devo sostituire
     stage('Prepare develop build') {
-        sh "mv /var/jenkins_home/workspace/rapid-fe-console/.env.development /var/jenkins_home/workspace/rapid-fe-console/.env.production"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-console-dev/.env.development /var/jenkins_home/workspace/rapid-fe-console-dev/.env.production"
     }
 
     stage('Node Build') {
