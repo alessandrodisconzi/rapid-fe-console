@@ -76,14 +76,14 @@ function generate(clienteId: number): Team[] {
       cursor = addDays(end, 1);
 
       // Ogni tanto dipende da un'attività di un team precedente già finita
-      const candidati = teams
-        .flatMap((x) => x.attivita)
-        .filter((a) => a.dataFine < day(start));
-      const pred = candidati.length
-        ? f.helpers.maybe(() => f.helpers.arrayElement(candidati), {
-            probability: 0.25,
-          })
-        : undefined;
+      // const candidati = teams
+      //   .flatMap((x) => x.attivita)
+      //   .filter((a) => a.dataFine < day(start));
+      // const pred = candidati.length
+      //   ? f.helpers.maybe(() => f.helpers.arrayElement(candidati), {
+      //       probability: 0.25,
+      //     })
+      //   : undefined;
 
       attivita.push({
         id: ++nextId,
