@@ -259,6 +259,7 @@ declare global {
   const rules: (typeof import("./src/utility/rules"))["rules"]
   const saveBlob: typeof import('./src/services/_shared/download').saveBlob
   const saveFile: typeof import("./src/utility/common").saveFile
+  const schedulazioniServiceDraft: typeof import('./src/services/_draft/schedulazioni.service.draft').schedulazioniServiceDraft
   const searchService: typeof import('./src/services/_generated/search.service').searchService
   const sendApiError: typeof import('./src/utility/toastmanager').sendApiError
   const sendCustomToast: typeof import('./src/utility/toastmanager').sendCustomToast
@@ -589,6 +590,7 @@ declare global {
   const useSaveFrontendInfo: typeof import("./src/queries/system.queries").useSaveFrontendInfo
   const useSaveTableHeader: typeof import('./src/queries/table-headers.queries').useSaveTableHeader
   const useScaduti: typeof import('./src/queries/articoli.queries').useScaduti
+  const useSchedulazioniByCliente: typeof import('./src/queries/schedulazioni.queries').useSchedulazioniByCliente
   const useScreenOrientation: typeof import('@vueuse/core').useScreenOrientation
   const useScreenSafeArea: typeof import('@vueuse/core').useScreenSafeArea
   const useScriptTag: typeof import('@vueuse/core').useScriptTag
@@ -959,6 +961,7 @@ declare module 'vue' {
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly rolesService: UnwrapRef<typeof import('./src/services/_generated/roles.service')['rolesService']>
     readonly saveBlob: UnwrapRef<typeof import('./src/services/_shared/download')['saveBlob']>
+    readonly schedulazioniServiceDraft: UnwrapRef<typeof import('./src/services/_draft/schedulazioni.service.draft')['schedulazioniServiceDraft']>
     readonly searchService: UnwrapRef<typeof import('./src/services/_generated/search.service')['searchService']>
     readonly sendApiError: UnwrapRef<typeof import('./src/utility/toastmanager')['sendApiError']>
     readonly sendCustomToast: UnwrapRef<typeof import('./src/utility/toastmanager')['sendCustomToast']>
@@ -1255,6 +1258,7 @@ declare module 'vue' {
     readonly useSaveCausaliNc: UnwrapRef<typeof import('./src/queries/causali-nc.queries')['useSaveCausaliNc']>
     readonly useSaveTableHeader: UnwrapRef<typeof import('./src/queries/table-headers.queries')['useSaveTableHeader']>
     readonly useScaduti: UnwrapRef<typeof import('./src/queries/articoli.queries')['useScaduti']>
+    readonly useSchedulazioniByCliente: UnwrapRef<typeof import('./src/queries/schedulazioni.queries')['useSchedulazioniByCliente']>
     readonly useScreenOrientation: UnwrapRef<typeof import('@vueuse/core')['useScreenOrientation']>
     readonly useScreenSafeArea: UnwrapRef<typeof import('@vueuse/core')['useScreenSafeArea']>
     readonly useScriptTag: UnwrapRef<typeof import('@vueuse/core')['useScriptTag']>

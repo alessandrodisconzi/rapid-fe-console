@@ -87,6 +87,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pianificazione/standard/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["aggiornaStandard"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pianificazione/configurazione": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["configurazione"];
+        put: operations["configura"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/permissions/{id}": {
         parameters: {
             query?: never;
@@ -609,6 +641,38 @@ export interface paths {
          * @description Create new Role
          */
         post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pianificazione/standard/inizializza": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["inizializzaStandard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pianificazione/ordini": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["accodaOrdini"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1739,6 +1803,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pianificazione/standard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["standard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pianificazione/calendario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["calendario"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/permissions": {
         parameters: {
             query?: never;
@@ -2772,6 +2868,38 @@ export interface components {
             users?: number;
             permissions?: components["schemas"]["PermissionDTO"][];
         };
+        Chiusura: {
+            descrizione: string;
+            /** Format: date */
+            dal: string;
+            /** Format: date */
+            al: string;
+        };
+        Impostazioni: {
+            /** Format: int32 */
+            percentuale: number;
+            squadre: components["schemas"]["Team"][];
+            chiusure: components["schemas"]["Chiusura"][];
+            variazioni: components["schemas"]["Variazione"][];
+        };
+        Team: {
+            nome: string;
+            oreOperatori: {
+                [key: string]: number;
+            };
+            clienti: number[];
+        };
+        Variazione: {
+            /** Format: int64 */
+            utenteId: number;
+            destinazione?: string;
+            /** Format: date */
+            dal: string;
+            /** Format: date */
+            al: string;
+            /** Format: int32 */
+            minutiGiornalieri?: number;
+        };
         ClienteDTO: {
             /** Format: int64 */
             id: number;
@@ -3128,6 +3256,14 @@ export interface components {
             role?: string;
             customization?: string;
         };
+        Richiesta: {
+            numeriOrdine: string[];
+        };
+        Esito: {
+            numeroOrdine?: string;
+            squadra?: string;
+            anomalia?: string;
+        };
         CustomPagedModelOrdineMinimalDTO: {
             content?: components["schemas"]["OrdineMinimalDTO"][];
             page?: components["schemas"]["PageMetadata"];
@@ -3321,6 +3457,7 @@ export interface components {
             /** Format: date */
             dateTo?: string;
             dateField?: string;
+            matricola?: string;
             stato?: string[];
             ordine?: components["schemas"]["OrdineFilter"];
             codiceArticolo?: components["schemas"]["CodiceArticoloFilter"];
@@ -3402,6 +3539,69 @@ export interface components {
         PermissionCheckedDTO: {
             permission?: string;
             active?: boolean;
+        };
+        Standard: {
+            /** Format: int64 */
+            codiceId?: number;
+            codice?: string;
+            cliente?: string;
+            /** Format: double */
+            mediaSecondi?: number;
+            /** Format: int32 */
+            standardOre?: number;
+        };
+        Blocco: {
+            /** Format: date */
+            data?: string;
+            /** Format: int64 */
+            articoloId?: number;
+            /** Format: int64 */
+            secondi?: number;
+        };
+        Calendario: {
+            giorni?: components["schemas"]["Giorno"][];
+            ordini?: components["schemas"]["Previsione"][];
+        };
+        Commessa: {
+            /** Format: int64 */
+            ordineId?: number;
+            numeroOrdine?: string;
+            /** Format: int64 */
+            clienteId?: number;
+            cliente?: string;
+            articoli?: components["schemas"]["Lavoro"][];
+        };
+        Giorno: {
+            squadra?: string;
+            /** Format: date */
+            data?: string;
+            /** Format: int64 */
+            capacitaSecondi?: number;
+            /** Format: int64 */
+            caricoSecondi?: number;
+            chiuso?: boolean;
+        };
+        Lavoro: {
+            /** Format: int64 */
+            articoloId?: number;
+            matricola?: string;
+            stato?: components["schemas"]["StatoArticolo"];
+            /** Format: int32 */
+            standardOre?: number;
+            /** Format: int64 */
+            secondiConsuntivo?: number;
+        };
+        Previsione: {
+            squadra?: string;
+            /** Format: int64 */
+            posizione?: number;
+            ordine?: components["schemas"]["Commessa"];
+            /** Format: date */
+            evasioneStimata?: string;
+            /** Format: int64 */
+            cuscinettoOre?: number;
+            blocchi?: components["schemas"]["Blocco"][];
+            avvisi?: string[];
         };
         /** @enum {string} */
         PasswordStrength: PasswordStrength;
@@ -3552,6 +3752,10 @@ export type TemplateDto = components['schemas']['TemplateDTO'];
 export type TemplateDocumentoDto = components['schemas']['TemplateDocumentoDTO'];
 export type PermissionDto = components['schemas']['PermissionDTO'];
 export type RoleDto = components['schemas']['RoleDTO'];
+export type Chiusura = components['schemas']['Chiusura'];
+export type Impostazioni = components['schemas']['Impostazioni'];
+export type Team = components['schemas']['Team'];
+export type Variazione = components['schemas']['Variazione'];
 export type ClienteDto = components['schemas']['ClienteDTO'];
 export type CodiceArticoloDto = components['schemas']['CodiceArticoloDTO'];
 export type OrdineDto = components['schemas']['OrdineDTO'];
@@ -3580,6 +3784,8 @@ export type PageMetadata = components['schemas']['PageMetadata'];
 export type TemplateDocumentoRequestDto = components['schemas']['TemplateDocumentoRequestDTO'];
 export type TableHeaderInputDto = components['schemas']['TableHeaderInputDTO'];
 export type TableHeader = components['schemas']['TableHeader'];
+export type Richiesta = components['schemas']['Richiesta'];
+export type Esito = components['schemas']['Esito'];
 export type CustomPagedModelOrdineMinimalDto = components['schemas']['CustomPagedModelOrdineMinimalDTO'];
 export type OrdineMinimalDto = components['schemas']['OrdineMinimalDTO'];
 export type ArticoloManualDto = components['schemas']['ArticoloManualDTO'];
@@ -3613,6 +3819,13 @@ export type TableHeaderDto = components['schemas']['TableHeaderDTO'];
 export type EntityDto = components['schemas']['EntityDTO'];
 export type SearchDto = components['schemas']['SearchDTO'];
 export type PermissionCheckedDto = components['schemas']['PermissionCheckedDTO'];
+export type Standard = components['schemas']['Standard'];
+export type Blocco = components['schemas']['Blocco'];
+export type Calendario = components['schemas']['Calendario'];
+export type Commessa = components['schemas']['Commessa'];
+export type Giorno = components['schemas']['Giorno'];
+export type Lavoro = components['schemas']['Lavoro'];
+export type Previsione = components['schemas']['Previsione'];
 export type PagedModelOrdineMinimalDto = components['schemas']['PagedModelOrdineMinimalDTO'];
 export type NotificationDto = components['schemas']['NotificationDTO'];
 export type PagedModelNotificationDto = components['schemas']['PagedModelNotificationDTO'];
@@ -4177,6 +4390,178 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    aggiornaStandard: {
+        parameters: {
+            query: {
+                ore: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    configurazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Impostazioni"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    configura: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Impostazioni"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -7149,6 +7534,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleDTO"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    inizializzaStandard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": number;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    accodaOrdini: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Richiesta"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Esito"][];
                 };
             };
             /** @description Unauthorized */
@@ -10872,6 +11373,120 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RoleDTO"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    standard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Standard"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    calendario: {
+        parameters: {
+            query?: {
+                giorni?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Calendario"];
                 };
             };
             /** @description Unauthorized */
