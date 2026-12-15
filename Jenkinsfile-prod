@@ -5,11 +5,13 @@ node {
   try {
 
     //sh "git fetch origin"
-    git branch: 'migrazione', url: 'https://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@github.com/alessandrodisconzi/rapid-fe-console.git'
+    git branch: 'main',
+        credentialsId: 'github-disconzi',
+        url: 'https://github.com/alessandrodisconzi/rapid-fe-console.git'
 
     //def lastCommitId = sh(returnStdout: true, script: 'git rev-parse migrazione').trim()
     def lastCommitId = '0'
-    def currentCommitId = sh(returnStdout: true, script: 'git rev-parse origin/migrazione').trim()
+    def currentCommitId = sh(returnStdout: true, script: 'git rev-parse origin/main').trim()
 
     
 

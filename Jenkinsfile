@@ -4,7 +4,9 @@ node {
 
   try {
 
-    git branch: 'develop', url: 'https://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@github.com/alessandrodisconzi/rapid-fe-console.git'
+    git branch: 'develop', 
+        credentialsId: 'github-disconzi',
+        url: 'https://github.com/alessandrodisconzi/rapid-fe-console.git'
 
     // npm run build compila sempre il file .env.production, quindi in sviluppo lo devo sostituire
     stage('Prepare develop build') {
