@@ -26,19 +26,19 @@ node {
     }
 
     stage('Build Docker image') {
-        sh "rm -rf /app/rapid/rapid-fe-console/dist"
-        sh "mkdir -p /app/rapid/rapid-fe-console"
-        sh "mv /var/jenkins_home/workspace/rapid-fe-console/dist /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/Dockerfile /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/.htaccess /app/rapid/rapid-fe-console/dist/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/httpd.conf /app/rapid/rapid-fe-console/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/docker-compose.yml /app/rapid/rapid-fe-console/"
-        sh "docker build --pull --rm -t rapid-fe-console:develop /app/rapid/rapid-fe-console"
+        sh "rm -rf /app/rapid/rapid-fe-console-dev/dist"
+        sh "mkdir -p /app/rapid/rapid-fe-console-dev"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-console/dist /app/rapid/rapid-fe-console-dev/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/Dockerfile /app/rapid/rapid-fe-console-dev/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/.htaccess /app/rapid/rapid-fe-console-dev/dist/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/httpd.conf /app/rapid/rapid-fe-console-dev/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-console/docker-compose.yml /app/rapid/rapid-fe-console-dev/"
+        sh "docker build --pull --rm -t rapid-fe-console:develop /app/rapid/rapid-fe-console-dev"
     }
 
     stage('Restart application') {
-        sh "docker compose -f /app/rapid/rapid-fe-console/docker-compose.yml down"
-        sh "docker compose -f /app/rapid/rapid-fe-console/docker-compose.yml up -d --build"
+        sh "docker compose -f /app/rapid/rapid-fe-console-dev/docker-compose.yml down"
+        sh "docker compose -f /app/rapid/rapid-fe-console-dev/docker-compose.yml up -d --build"
         currentBuild.result = 'SUCCESS'
     }
 
