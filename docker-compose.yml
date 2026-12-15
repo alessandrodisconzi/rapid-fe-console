@@ -1,0 +1,21 @@
+name: rapid
+
+services:
+  rapid-fe-admin:
+    build: .
+    image: rapid-fe-admin:develop
+    container_name: rapid-fe-admin-dev
+    volumes:
+      - './data:/DOCUMENTI'
+    networks:
+      - zorfu-network
+      # - 3000:80 sulla 3000 a lavoro non va
+
+volumes:
+  data:
+    driver: local
+    name: data
+
+networks:
+  zorfu-network:
+    external: true

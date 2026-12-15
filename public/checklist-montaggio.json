@@ -1,0 +1,41 @@
+{
+  "tipo": "montaggio",
+  "checklist": [
+    {
+      "descrizione": "Verifica della carpenteria e delle dimensioni del quadro",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Installazione guide DIN e canaline",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Fissaggio apparecchiature (interruttori, relè, ecc.)",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Verifica serraggio viti e morsetti",
+      "opzionale": true,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Pulizia finale e chiusura del quadro",
+      "opzionale": true,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Etichettatura esterna del quadro e dei dispositivi",
+      "opzionale": true,
+      "note": "",
+      "operatore": ""
+    }
+  ]
+}

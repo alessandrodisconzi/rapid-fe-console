@@ -1,0 +1,23 @@
+{
+  "tipo": "collaudo",
+  "checklist": [
+    {
+      "descrizione": "Verifica continuità dei cavi e assenza cortocircuiti",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Verifica della corretta alimentazione dei dispositivi",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Test funzionale del quadro secondo schema elettrico",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    }
+  ]
+}

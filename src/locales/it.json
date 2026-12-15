@@ -1,0 +1,22 @@
+{
+  "timeAgo": {
+    "just-now": "adesso",
+    "ago": "{0} fa",
+    "in": "per {0}",
+    "last-month": "ultimo mese",
+    "next-month": "prossimo mese",
+    "month": "mese | mesi",
+    "last-year": "ultimo anno",
+    "next-year": "prossimo anno",
+    "year": "anno | anni",
+    "yesterday": "ieri",
+    "tomorrow": "domani",
+    "day": "giorno | giorni",
+    "last-week": "ultima settimana",
+    "next-week": "prossima settimana",
+    "week": "settimana | settimane",
+    "hour": "ora | ore",
+    "minute": "minuto | minuti",
+    "second": "secondo | secondi"
+  }
+}

@@ -1,0 +1,80 @@
+node {
+
+  try {
+
+    //sh "git fetch origin"
+    git branch: 'migrazione', url: 'https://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@github.com/alessandrodisconzi/rapid-fe-admin.git'
+
+    //def lastCommitId = sh(returnStdout: true, script: 'git rev-parse migrazione').trim()
+    def lastCommitId = '0'
+    def currentCommitId = sh(returnStdout: true, script: 'git rev-parse origin/migrazione').trim()
+
+    
+
+    stage ('Prepare SSL') {
+        sh "mv /var/jenkins_home/workspace/rapid-fe-admin/.htaccess.production /var/jenkins_home/workspace/rapid-fe-admin/.htaccess"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-admin/Dockerfile.production /var/jenkins_home/workspace/rapid-fe-admin/Dockerfile"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-admin/httpd.conf.production /var/jenkins_home/workspace/rapid-fe-admin/httpd.conf"
+    }
+
+    stage ('Node Build') {
+        withEnv(["NODEJS_HOME=${ tool "NodeJS 22" }", "PATH=${ tool "NodeJS 22" }/bin:${ env.PATH }"]) {
+            // Recupera l'ultimo commit dalla cronologia Git locale
+            def previousCommit = sh(script: "git rev-parse HEAD^1", returnStdout: true).trim()
+            env.PREVIOUS_COMMIT = previousCommit
+
+            // Usa il commit recuperato manualmente per ottenere il changelog
+            def changelog = sh(script: "git log --pretty=format:%s ${env.PREVIOUS_COMMIT}..HEAD", returnStdout: true).trim()
+            env.CHANGELOG = changelog
+            
+            sh 'npm ci'
+            sh 'npm run build'
+        }
+    }
+
+    stage ('Build Docker image') {
+        sh "rm -rf /app/rapid/rapid-fe-admin/dist"
+        sh "mkdir -p /app/rapid/rapid-fe-admin"
+        sh "mv /var/jenkins_home/workspace/rapid-fe-admin/dist /app/rapid/rapid-fe-admin/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/Dockerfile /app/rapid/rapid-fe-admin/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/.htaccess /app/rapid/rapid-fe-admin/dist/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/httpd.conf /app/rapid/rapid-fe-admin/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/httpd-ssl.conf /app/rapid/rapid-fe-admin/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/server.crt /app/rapid/rapid-fe-admin/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/server.csr /app/rapid/rapid-fe-admin/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/server.key /app/rapid/rapid-fe-admin/"
+        sh "cp /var/jenkins_home/workspace/rapid-fe-admin/docker-compose-prod.yml /app/rapid/rapid-fe-admin/"
+        sh "docker build --pull --rm -t rapid-fe:prod /app/rapid/rapid-fe-admin"
+    }
+
+    // Controllo dei commit
+    if (lastCommitId == currentCommitId) {
+        echo 'No changes detected. Skipping restart application.'
+        currentBuild.result = 'SUCCESS'
+    } else {
+        stage ('Restart application') {
+            sh "docker compose -f /app/rapid/rapid-fe-admin/docker-compose-prod.yml up -d --no-deps --force-recreate"
+        }
+
+        emailext(
+            subject: "Esito della build di rapid-fe-admin-prod: SUCCESS",
+            body: "La compilazione del servizio <strong>rapid-fe-admin-prod</strong> è avvenuto con <strong>SUCCESSO</strong>.<br>Le seguenti modifiche sono state incluse in questa build:<br>${env.CHANGELOG}<br>",
+            to: "fabio.fuser@gmail.com, fedezorzi@gmail.com",
+            from: "rapid@diselsrl.com",
+            attachLog: true
+        )
+    }
+
+  } catch (Exception e) {
+      // Invia una notifica via email in caso di errore
+      emailext(
+          subject: "Esito della build di rapid-fe-admin-prod: ERROR",
+          body: "Si è verificato un errore durante l'esecuzione della build di <strong>rapid-fe-admin-prod</strong>.<br/>Dettagli dell'errore: ${e}<br/>Verificare log allegato.",
+          to: "fabio.fuser@gmail.com, fedezorzi@gmail.com",
+          from: "rapid@diselsrl.com",
+          attachLog: true
+      )
+      throw e // Lancia l'eccezione in modo che il build fallisca
+  }
+
+}

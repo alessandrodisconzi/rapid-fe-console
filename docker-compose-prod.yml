@@ -1,0 +1,19 @@
+version: '3.8'
+
+name: rapid
+
+services:
+  rapid-fe-admin:
+    build: .
+    image: rapid-fe-admin:prod
+    container_name: rapid-fe-admin-prod
+    ports:
+      - 443:443
+    networks:
+      - disel-network
+    restart: unless-stopped
+
+networks:
+  disel-network:
+    name: ${DATABASE_NETWORK:-disel-network}
+    external: true

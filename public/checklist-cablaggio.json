@@ -1,0 +1,23 @@
+{
+  "tipo": "cablaggio",
+  "checklist": [
+    {
+      "descrizione": "Cablaggio dei circuiti di potenza",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Cablaggio dei circuiti di comando e segnale",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    },
+    {
+      "descrizione": "Numerazione cavi e morsetti",
+      "opzionale": false,
+      "note": "",
+      "operatore": ""
+    }
+  ]
+}

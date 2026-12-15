@@ -1,0 +1,50 @@
+Settings -> Utenti
+Tabella: OK
+Tabella sort: OK
+Tabella filtro: OK
+Nuovo utente: chiamata 500 -> da verificare errore server
+
+
+Settings -> Ruoli
+Tabella: OK
+Tabella sort: OK
+Nuovo ruolo:  OK
+Modifica ruolo: OK
+
+
+Settings -> Clienti
+Tabella: OK
+Tabella sort: OK
+Tabella delete: OK
+Tabella filter: OK
+
+
+Settings -> Cliente
+Modifica: OK
+Assegnazione utenti: OK
+Destinazioni: OK
+
+
+Settings -> Cert. conf.
+CRUD: OK
+
+Settings -> Checklist
+CRUD: OK
+
+Settings -> Registro articoli
+Lista: OK
+Modifica: OK
+Tabella Ordini: OK
+Documenti: N/A
+
+
+Settings -> TableHeaders ( da migliorare )
+CRUD: OK
+
+Nuovo Ordine manuale:
+Creazione nuovo codice articolo: OK
+Inserimento multiplo: OK
+
+Importazione nuovo ordine: da testare
+
+Ricerca: OK

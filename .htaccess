@@ -1,0 +1,14 @@
+<ifModule mod_rewrite.c>
+    RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</ifModule>
+<IfModule mod_headers.c>
+  # Abilita il caching delle risorse statiche per 1 giorno (86400 secondi)
+  <FilesMatch "\.(css|js|jpg|jpeg|png|gif|svg|ico|woff2|woff|ttf|otf)$">
+      Header set Cache-Control "max-age=86400, public"
+  </FilesMatch>
+</IfModule>

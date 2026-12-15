@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /d/Sites/rapid-fe-admin/src -type f \\\\\\( -name \"*.ts\" -o -name \"*.vue\" \\\\\\) -exec wc -l {} +)",
+      "Bash(find /d/Sites/rapid-fe-admin/src/components -name \"*.vue\" -exec wc -l {})",
+      "Read(//d/Sites/rapid-fe-admin/**)",
+      "Bash(find /d/Sites/rapid-fe-admin/src/pages -name \"*.vue\" -exec wc -l {})",
+      "Bash(grep -E \"POST|PUT|PATCH|DELETE\" /d/Sites/rapid-fe-admin/src/stores/*.ts)",
+      "Bash(grep -n 'context: any' /d/Sites/rapid-fe-admin/src/components/**/*.vue)",
+      "Bash(grep -n \"sendMessageSuccess\" /d/Sites/rapid-fe-admin/src/stores/*.ts)",
+      "Bash(grep -n \"options?: any\" /d/Sites/rapid-fe-admin/src/components/**/*.vue)",
+      "Bash(echo \"Vue Components: $\\(find /d/Sites/rapid-fe-admin/src/components -name \"*.vue\")",
+      "Bash(xargs wc:*)"
+    ]
+  }
+}

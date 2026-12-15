@@ -1,0 +1,9 @@
+/* Ordine dei layer: PrimeVue (cssLayer "primevue") sta dopo theme/base ma prima
+   delle utilities, così le classi Tailwind possono sovrascrivere i componenti. */
+@layer theme, base, primevue, components, utilities;
+
+@import "tailwindcss";
+@import "tailwindcss-primeui";
+
+/* Allinea la variante dark: di Tailwind al darkModeSelector di PrimeVue */
+@custom-variant dark (&:where(.app-dark, .app-dark *));
