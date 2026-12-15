@@ -26,4 +26,5 @@ export const keys = {
   tipiDocumento: createKeys("tipi-documento"),
   system: createKeys("system"),
   schedulazioni: createKeys("schedulazioni"),
+  pianificazione: createKeys("pianificazione"),
 };

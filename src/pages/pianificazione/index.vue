@@ -56,7 +56,7 @@ watch(
     <Card>
       <template #title>
         <div class="flex justify-between">
-          <div>Schedulazioni</div>
+          <div>Pianificazione</div>
         </div>
       </template>
       <template #content>

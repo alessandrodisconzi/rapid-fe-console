@@ -81,10 +81,10 @@ export const useAppStore = defineStore(
         permission: Permessi.NC.READ,
       },
       {
-        key: "scheduler",
-        title: "Schedulazione",
+        key: "pianificazione",
+        title: "Pianificazione",
         icon: CalendarClock,
-        to: "/scheduler",
+        to: "/pianificazione",
         permission: undefined, // TODO: aggiungere permesso
       },
       {
