@@ -1,3 +1,5 @@
+def project = 'rapid-fe-console'
+
 node {
 
   try {
@@ -6,7 +8,7 @@ node {
 
     // npm run build compila sempre il file .env.production, quindi in sviluppo lo devo sostituire
     stage('Prepare develop build') {
-        sh "mv /var/jenkins_home/workspace/rapid-fe-console-dev/.env.development /var/jenkins_home/workspace/rapid-fe-console-dev/.env.production"
+        sh "mv /var/jenkins_home/workspace/${project}-dev/.env.development /var/jenkins_home/workspace/${project}-dev/.env.production"
     }
 
     stage('Node Build') {
@@ -26,27 +28,27 @@ node {
     }
 
     stage('Build Docker image') {
-        sh "rm -rf /app/rapid/rapid-fe-console-dev/dist"
-        sh "mkdir -p /app/rapid/rapid-fe-console-dev"
-        sh "mv /var/jenkins_home/workspace/rapid-fe-console/dist /app/rapid/rapid-fe-console-dev/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/Dockerfile /app/rapid/rapid-fe-console-dev/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/.htaccess /app/rapid/rapid-fe-console-dev/dist/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/httpd.conf /app/rapid/rapid-fe-console-dev/"
-        sh "cp /var/jenkins_home/workspace/rapid-fe-console/docker-compose.yml /app/rapid/rapid-fe-console-dev/"
-        sh "docker build --pull --rm -t rapid-fe-console:develop /app/rapid/rapid-fe-console-dev"
+        sh "rm -rf /app/rapid/${project}/dist"
+        sh "mkdir -p /app/rapid/${project}"
+        sh "mv /var/jenkins_home/workspace/${project}-dev/dist /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}-dev/Dockerfile /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}-dev/.htaccess /app/rapid/${project}/dist/"
+        sh "cp /var/jenkins_home/workspace/${project}-dev/httpd.conf /app/rapid/${project}/"
+        sh "cp /var/jenkins_home/workspace/${project}-dev/docker-compose.yml /app/rapid/${project}/"
+        sh "docker build --pull --rm -t rapid-fe-console:develop /app/rapid/${project}"
     }
 
     stage('Restart application') {
-        sh "docker compose -f /app/rapid/rapid-fe-console-dev/docker-compose.yml down"
-        sh "docker compose -f /app/rapid/rapid-fe-console-dev/docker-compose.yml up -d --build"
+        sh "docker compose -f /app/rapid/${project}/docker-compose.yml down"
+        sh "docker compose -f /app/rapid/${project}/docker-compose.yml up -d --build"
         currentBuild.result = 'SUCCESS'
     }
 
     jiraSendBuildInfo()
 
     emailext(
-        subject: "Esito della build di rapid-fe-console: SUCCESS",
-        body: "La compilazione del servizio <strong>rapid-fe-console</strong> è avvenuto con <strong>SUCCESSO</strong>.<br>Le seguenti modifiche sono state incluse in questa build:<br>${env.CHANGELOG}<br>",
+        subject: "Esito della build di ${project}-dev: SUCCESS",
+        body: "La compilazione del servizio <strong>${project}-dev</strong> è avvenuto con <strong>SUCCESSO</strong>.<br>Le seguenti modifiche sono state incluse in questa build:<br>${env.CHANGELOG}<br>",
         to: "fabio.fuser@gmail.com, fedezorzi@gmail.com",
         from: "fabio.fuser@gmail.com",
         attachLog: true
@@ -56,8 +58,8 @@ node {
       currentBuild.result = 'ERROR'
       jiraSendBuildInfo()
       emailext(
-          subject: "Esito della build di rapid-fe-console: ERROR",
-          body: "Si è verificato un errore durante l'esecuzione della build di <strong>rapid-fe-console</strong>.<br/>Dettagli dell'errore: ${e}<br/>Verificare log allegato.",
+          subject: "Esito della build di ${project}-dev: ERROR",
+          body: "Si è verificato un errore durante l'esecuzione della build di <strong>${project}-dev</strong>.<br/>Dettagli dell'errore: ${e}<br/>Verificare log allegato.",
           to: "fabio.fuser@gmail.com, fedezorzi@gmail.com",
           from: "rapid@diselsrl.com",
           attachLog: true
