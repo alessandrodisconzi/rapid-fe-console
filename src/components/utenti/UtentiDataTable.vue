@@ -52,8 +52,8 @@ const avatar = (data: any) => {
     </Column>
     <Column field="status" header="Stato" sortable>
       <template #body="{ data }">
-        <Badge v-if="data.locked" value="Bloccato" severity="danger" />
-        <Badge
+        <Tag v-if="data.locked" value="Bloccato" severity="danger" />
+        <Tag
           v-else
           :value="data?.active ? 'Online' : 'Offline'"
           :severity="data?.active ? 'success' : 'secondary'"
