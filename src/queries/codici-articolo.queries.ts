@@ -1,5 +1,9 @@
 import { computed, toValue } from "vue";
-import { keepPreviousData, useQuery } from "@tanstack/vue-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/vue-query";
 import type {
   CodiceArticoloDto,
   CodiceArticoloRequest,
@@ -51,6 +55,35 @@ export const useCodiciArticoloByFilter = (
         signal,
       ),
     placeholderData: keepPreviousData,
+  });
+
+/** Ricerca paginata a scorrimento infinito: ogni pagina caricata si accoda alle precedenti. */
+export const useCodiciArticoloSearchInfinite = (
+  filter: Reactive<CodiceArticoloDto>,
+  /** Formato backend: ["campo,asc", "campo,desc"] */
+  sort: Reactive<string[]> = [],
+  size: Reactive<number> = 25,
+) =>
+  useInfiniteQuery({
+    queryKey: computed(() =>
+      keys.codiciArticolo.scope("filter-infinite", {
+        filter: toValue(filter),
+        sort: toValue(sort),
+        size: toValue(size),
+      }),
+    ),
+    queryFn: ({ pageParam, signal }) =>
+      codiciArticoloService.findByFilter(
+        toValue(filter),
+        { page: pageParam, size: toValue(size), sort: toValue(sort) },
+        signal,
+      ),
+    initialPageParam: 0,
+    // page.number è zero-based: c'è una pagina successiva finché non si arriva a totalPages
+    getNextPageParam: (last) => {
+      const next = (last.page?.number ?? 0) + 1;
+      return next < (last.page?.totalPages ?? 0) ? next : undefined;
+    },
   });
 
 // ── Scritture ───────────────────────────────────────────────────────────

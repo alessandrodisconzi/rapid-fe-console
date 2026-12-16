@@ -94,9 +94,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/scheduler/': RouteRecordInfo<
-      '/scheduler/',
-      '/scheduler',
+    '/pianificazione/': RouteRecordInfo<
+      '/pianificazione/',
+      '/pianificazione',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -270,9 +270,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/scheduler/index.vue': {
+    'src/pages/pianificazione/index.vue': {
       routes:
-        | '/scheduler/'
+        | '/pianificazione/'
       views:
         | never
       pathParamNames:

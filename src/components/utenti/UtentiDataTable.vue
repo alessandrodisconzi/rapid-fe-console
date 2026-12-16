@@ -31,7 +31,7 @@ const avatar = (data: any) => {
     :loading="isPending"
   >
     <template #header> </template>
-    <Column field="id" header="Descrizione" sortable>
+    <Column header="Descrizione">
       <template #body="{ data }">
         <div class="flex items-center">
           <Avatar

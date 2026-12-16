@@ -312,6 +312,7 @@ declare global {
   const until: typeof import('@vueuse/core').until
   const unwrap: typeof import('./src/services/_shared/unwrap').unwrap
   const unwrapVoid: typeof import('./src/services/_shared/unwrap').unwrapVoid
+  const useAccodaOrdini: typeof import('./src/queries/pianificazione.queries').useAccodaOrdini
   const useActiveElement: typeof import('@vueuse/core').useActiveElement
   const useActiveUsers: typeof import('./src/queries/users.queries').useActiveUsers
   const useAddRolePermission: typeof import('./src/queries/roles.queries').useAddRolePermission
@@ -358,6 +359,7 @@ declare global {
   const useBroadcastChannel: typeof import('@vueuse/core').useBroadcastChannel
   const useBrowserLocation: typeof import('@vueuse/core').useBrowserLocation
   const useCached: typeof import('@vueuse/core').useCached
+  const useCalendarioPianificazione: typeof import('./src/queries/pianificazione.queries').useCalendarioPianificazione
   const useCartellini: typeof import('./src/queries/cartellini.queries').useCartellini
   const useCartelliniByArticolo: typeof import('./src/queries/cartellini.queries').useCartelliniByArticolo
   const useCartelliniByUser: typeof import('./src/queries/cartellini.queries').useCartelliniByUser
@@ -387,8 +389,10 @@ declare global {
   const useCodiciArticolo: typeof import('./src/queries/codici-articolo.queries').useCodiciArticolo
   const useCodiciArticoloByFilter: typeof import('./src/queries/codici-articolo.queries').useCodiciArticoloByFilter
   const useCodiciArticoloSearch: typeof import("./src/queries/codici-articolo.queries").useCodiciArticoloSearch
+  const useCodiciArticoloSearchInfinite: typeof import('./src/queries/codici-articolo.queries').useCodiciArticoloSearchInfinite
   const useCodiciArticoloStore: typeof import("./src/utility/stores/codici-articolo").useCodiciArticoloStore
   const useColorMode: typeof import('@vueuse/core').useColorMode
+  const useConfigurazionePianificazione: typeof import('./src/queries/pianificazione.queries').useConfigurazionePianificazione
   const useConfirmDialog: typeof import('@vueuse/core').useConfirmDialog
   const useCountdown: typeof import('@vueuse/core').useCountdown
   const useCounter: typeof import('@vueuse/core').useCounter
@@ -497,6 +501,7 @@ declare global {
   const useImportFiles: typeof import('./src/queries/system.queries').useImportFiles
   const useImportLotti: typeof import('./src/queries/system.queries').useImportLotti
   const useInfiniteScroll: typeof import('@vueuse/core').useInfiniteScroll
+  const useInizializzaStandard: typeof import('./src/queries/pianificazione.queries').useInizializzaStandard
   const useIntersectionObserver: typeof import('@vueuse/core').useIntersectionObserver
   const useInterval: typeof import('@vueuse/core').useInterval
   const useIntervalFn: typeof import('@vueuse/core').useIntervalFn
@@ -610,6 +615,7 @@ declare global {
   const useSorted: typeof import('@vueuse/core').useSorted
   const useSpeechRecognition: typeof import('@vueuse/core').useSpeechRecognition
   const useSpeechSynthesis: typeof import('@vueuse/core').useSpeechSynthesis
+  const useStandardPianificazione: typeof import('./src/queries/pianificazione.queries').useStandardPianificazione
   const useStartCartellini: typeof import('./src/queries/cartellini.queries').useStartCartellini
   const useStatsProduzione: typeof import('./src/queries/articoli.queries').useStatsProduzione
   const useStepper: typeof import('@vueuse/core').useStepper
@@ -667,12 +673,14 @@ declare global {
   const useUpdateChecklistDomande: typeof import('./src/queries/checklist.queries').useUpdateChecklistDomande
   const useUpdateCliente: typeof import('./src/queries/clienti.queries').useUpdateCliente
   const useUpdateCodiceArticolo: typeof import('./src/queries/codici-articolo.queries').useUpdateCodiceArticolo
+  const useUpdateConfigurazionePianificazione: typeof import('./src/queries/pianificazione.queries').useUpdateConfigurazionePianificazione
   const useUpdateDestinazione: typeof import('./src/queries/destinazioni.queries').useUpdateDestinazione
   const useUpdateNc: typeof import('./src/queries/non-conformita.queries').useUpdateNc
   const useUpdateNota: typeof import('./src/queries/note.queries').useUpdateNota
   const useUpdateOrdine: typeof import('./src/queries/ordini.queries').useUpdateOrdine
   const useUpdatePermission: typeof import('./src/queries/permissions.queries').useUpdatePermission
   const useUpdateRole: typeof import('./src/queries/roles.queries').useUpdateRole
+  const useUpdateStandardPianificazione: typeof import('./src/queries/pianificazione.queries').useUpdateStandardPianificazione
   const useUpdateTemplate: typeof import('./src/queries/templates.queries').useUpdateTemplate
   const useUpdateUser: typeof import('./src/queries/users.queries').useUpdateUser
   const useUpdateusePermessi: typeof import('./src/queries/permissions.queries').useUpdateusePermessi
@@ -1006,6 +1014,7 @@ declare module 'vue' {
     readonly until: UnwrapRef<typeof import('@vueuse/core')['until']>
     readonly unwrap: UnwrapRef<typeof import('./src/services/_shared/unwrap')['unwrap']>
     readonly unwrapVoid: UnwrapRef<typeof import('./src/services/_shared/unwrap')['unwrapVoid']>
+    readonly useAccodaOrdini: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useAccodaOrdini']>
     readonly useActiveElement: UnwrapRef<typeof import('@vueuse/core')['useActiveElement']>
     readonly useActiveUsers: UnwrapRef<typeof import('./src/queries/users.queries')['useActiveUsers']>
     readonly useAddRolePermission: UnwrapRef<typeof import('./src/queries/roles.queries')['useAddRolePermission']>
@@ -1049,6 +1058,7 @@ declare module 'vue' {
     readonly useBroadcastChannel: UnwrapRef<typeof import('@vueuse/core')['useBroadcastChannel']>
     readonly useBrowserLocation: UnwrapRef<typeof import('@vueuse/core')['useBrowserLocation']>
     readonly useCached: UnwrapRef<typeof import('@vueuse/core')['useCached']>
+    readonly useCalendarioPianificazione: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useCalendarioPianificazione']>
     readonly useCartellini: UnwrapRef<typeof import('./src/queries/cartellini.queries')['useCartellini']>
     readonly useCartelliniByArticolo: UnwrapRef<typeof import('./src/queries/cartellini.queries')['useCartelliniByArticolo']>
     readonly useCartelliniByUser: UnwrapRef<typeof import('./src/queries/cartellini.queries')['useCartelliniByUser']>
@@ -1074,7 +1084,9 @@ declare module 'vue' {
     readonly useCodiceArticoloByCodice: UnwrapRef<typeof import('./src/queries/codici-articolo.queries')['useCodiceArticoloByCodice']>
     readonly useCodiciArticolo: UnwrapRef<typeof import('./src/queries/codici-articolo.queries')['useCodiciArticolo']>
     readonly useCodiciArticoloByFilter: UnwrapRef<typeof import('./src/queries/codici-articolo.queries')['useCodiciArticoloByFilter']>
+    readonly useCodiciArticoloSearchInfinite: UnwrapRef<typeof import('./src/queries/codici-articolo.queries')['useCodiciArticoloSearchInfinite']>
     readonly useColorMode: UnwrapRef<typeof import('@vueuse/core')['useColorMode']>
+    readonly useConfigurazionePianificazione: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useConfigurazionePianificazione']>
     readonly useConfirmDialog: UnwrapRef<typeof import('@vueuse/core')['useConfirmDialog']>
     readonly useCountdown: UnwrapRef<typeof import('@vueuse/core')['useCountdown']>
     readonly useCounter: UnwrapRef<typeof import('@vueuse/core')['useCounter']>
@@ -1175,6 +1187,7 @@ declare module 'vue' {
     readonly useImportFiles: UnwrapRef<typeof import('./src/queries/system.queries')['useImportFiles']>
     readonly useImportLotti: UnwrapRef<typeof import('./src/queries/system.queries')['useImportLotti']>
     readonly useInfiniteScroll: UnwrapRef<typeof import('@vueuse/core')['useInfiniteScroll']>
+    readonly useInizializzaStandard: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useInizializzaStandard']>
     readonly useIntersectionObserver: UnwrapRef<typeof import('@vueuse/core')['useIntersectionObserver']>
     readonly useInterval: UnwrapRef<typeof import('@vueuse/core')['useInterval']>
     readonly useIntervalFn: UnwrapRef<typeof import('@vueuse/core')['useIntervalFn']>
@@ -1279,6 +1292,7 @@ declare module 'vue' {
     readonly useSorted: UnwrapRef<typeof import('@vueuse/core')['useSorted']>
     readonly useSpeechRecognition: UnwrapRef<typeof import('@vueuse/core')['useSpeechRecognition']>
     readonly useSpeechSynthesis: UnwrapRef<typeof import('@vueuse/core')['useSpeechSynthesis']>
+    readonly useStandardPianificazione: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useStandardPianificazione']>
     readonly useStartCartellini: UnwrapRef<typeof import('./src/queries/cartellini.queries')['useStartCartellini']>
     readonly useStatsProduzione: UnwrapRef<typeof import('./src/queries/articoli.queries')['useStatsProduzione']>
     readonly useStepper: UnwrapRef<typeof import('@vueuse/core')['useStepper']>
@@ -1331,11 +1345,13 @@ declare module 'vue' {
     readonly useUpdateChecklistDomande: UnwrapRef<typeof import('./src/queries/checklist.queries')['useUpdateChecklistDomande']>
     readonly useUpdateCliente: UnwrapRef<typeof import('./src/queries/clienti.queries')['useUpdateCliente']>
     readonly useUpdateCodiceArticolo: UnwrapRef<typeof import('./src/queries/codici-articolo.queries')['useUpdateCodiceArticolo']>
+    readonly useUpdateConfigurazionePianificazione: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useUpdateConfigurazionePianificazione']>
     readonly useUpdateDestinazione: UnwrapRef<typeof import('./src/queries/destinazioni.queries')['useUpdateDestinazione']>
     readonly useUpdateNc: UnwrapRef<typeof import('./src/queries/non-conformita.queries')['useUpdateNc']>
     readonly useUpdateNota: UnwrapRef<typeof import('./src/queries/note.queries')['useUpdateNota']>
     readonly useUpdateOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useUpdateOrdine']>
     readonly useUpdateRole: UnwrapRef<typeof import('./src/queries/roles.queries')['useUpdateRole']>
+    readonly useUpdateStandardPianificazione: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useUpdateStandardPianificazione']>
     readonly useUpdateTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['useUpdateTemplate']>
     readonly useUpdateUser: UnwrapRef<typeof import('./src/queries/users.queries')['useUpdateUser']>
     readonly useUpdateusePermessi: UnwrapRef<typeof import('./src/queries/permissions.queries')['useUpdateusePermessi']>
