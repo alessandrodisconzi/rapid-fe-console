@@ -77,7 +77,7 @@ const { mutateAsync: deleteCartellino } = useDeleteCartellino();
 const confirmDelete = (event: Event, cartellino: CartellinoDto) => {
   confirm.require({
     target: event.currentTarget as HTMLElement,
-    message: "Vuoi canellare questo cartellino?",
+    message: "Vuoi cancellare questo cartellino?",
     icon: InfoCircle,
     rejectProps: {
       label: "Annulla",

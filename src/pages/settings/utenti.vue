@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import NuovoUtenteDialog from "@/components/utenti/NuovoUtenteDialog.vue";
+import NuovoUtenteDialog from "@/components/utenti/CreaUtenteDialog.vue";
 import { Plus } from "@primeicons/vue";
 import { useDialog } from "primevue/usedialog";
 

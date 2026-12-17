@@ -105,7 +105,7 @@ const onFormSubmit = ({ valid, values }: FormSubmitEvent) => {
       >
     </div>
     <div class="flex justify-end gap-2">
-      <Button severity="secondary" @click="emit('dismiss')">Cancel</Button>
+      <Button severity="secondary" @click="emit('dismiss')">Annulla</Button>
       <Button
         type="submit"
         :label="user ? 'Salva' : 'Crea utente'"
