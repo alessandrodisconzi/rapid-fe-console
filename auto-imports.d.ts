@@ -568,6 +568,7 @@ declare global {
   const usePermission: typeof import('@vueuse/core').usePermission
   const usePermissions: typeof import('./src/queries/permissions.queries').usePermissions
   const usePermissionsStore: typeof import("./src/utility/stores/permissions").usePermissionsStore
+  const usePianificazioneGantt: typeof import('./src/composable/usePianificazioneGantt').usePianificazioneGantt
   const usePointer: typeof import('@vueuse/core').usePointer
   const usePointerLock: typeof import('@vueuse/core').usePointerLock
   const usePointerSwipe: typeof import('@vueuse/core').usePointerSwipe
@@ -765,6 +766,9 @@ declare global {
   // @ts-ignore
   export type { CausaleDraft } from './src/composable/useCausaliDraft'
   import('./src/composable/useCausaliDraft')
+  // @ts-ignore
+  export type { RaggruppamentoPianificazione, OrdineDaVerificare } from './src/composable/usePianificazioneGantt'
+  import('./src/composable/usePianificazioneGantt')
   // @ts-ignore
   export type { PresetName } from './src/themes/preset'
   import('./src/themes/preset')
@@ -1252,6 +1256,7 @@ declare module 'vue' {
     readonly usePermessi: UnwrapRef<typeof import('./src/queries/permissions.queries')['usePermessi']>
     readonly usePermessii: UnwrapRef<typeof import('./src/queries/permissions.queries')['usePermessii']>
     readonly usePermission: UnwrapRef<typeof import('@vueuse/core')['usePermission']>
+    readonly usePianificazioneGantt: UnwrapRef<typeof import('./src/composable/usePianificazioneGantt')['usePianificazioneGantt']>
     readonly usePointer: UnwrapRef<typeof import('@vueuse/core')['usePointer']>
     readonly usePointerLock: UnwrapRef<typeof import('@vueuse/core')['usePointerLock']>
     readonly usePointerSwipe: UnwrapRef<typeof import('@vueuse/core')['usePointerSwipe']>

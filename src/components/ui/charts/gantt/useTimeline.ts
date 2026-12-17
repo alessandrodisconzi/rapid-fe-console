@@ -6,7 +6,12 @@ import {
   segments,
   type DateUnit,
 } from "./gantt-dates";
-import type { GanttScaleCell, GanttTask, GanttZoom } from "./gantt-types";
+import type {
+  DateRange,
+  GanttScaleCell,
+  GanttTask,
+  GanttZoom,
+} from "./gantt-types";
 
 export const PX_PER_DAY: Record<GanttZoom, number> = {
   day: 40,
@@ -39,10 +44,15 @@ export function useTimeline(
   tasks: Ref<GanttTask[]>,
   zoom: Ref<GanttZoom>,
   locale: Ref<string>,
+  /** Intervallo fisso dell'asse; senza, si ricava dai task */
+  bounds: Ref<DateRange | undefined>,
 ) {
   const pxPerDay = computed(() => PX_PER_DAY[zoom.value]);
 
+  // `end` qui è esclusivo
   const range = computed(() => {
+    if (bounds.value)
+      return { start: bounds.value.start, end: addDays(bounds.value.end, 1) };
     if (!tasks.value.length) {
       const today = new Date();
       return {
@@ -89,5 +99,21 @@ export function useTimeline(
     bottom: buildCells(SCALES[zoom.value].bottom),
   }));
 
-  return { range, pxPerDay, width, scale, xOf };
+  /** Posizione di un intervallo, limitata all'asse; undefined se è tutto fuori */
+  function spanOf({ start, end }: DateRange) {
+    const from = Math.max(diffDays(range.value.start, start), 0);
+    const to = Math.min(diffDays(range.value.start, end) + 1, totalDays.value);
+    if (to <= from) return undefined;
+    return { x: from * pxPerDay.value, width: (to - from) * pxPerDay.value };
+  }
+
+  /** Sabati e domeniche, indipendenti dalla scala dello zoom */
+  const weekends = computed(() =>
+    segments(range.value.start, range.value.end, "week").flatMap((w) => {
+      const span = spanOf({ start: addDays(w.start, 5), end: addDays(w.start, 6) });
+      return span ? [{ key: w.start.getTime(), ...span }] : [];
+    }),
+  );
+
+  return { range, pxPerDay, width, scale, weekends, xOf, spanOf };
 }

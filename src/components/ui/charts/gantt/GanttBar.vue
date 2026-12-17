@@ -98,7 +98,7 @@ function onKey(e: KeyboardEvent) {
     role="button"
     tabindex="0"
     :aria-label="`${task.title}, avanzamento ${task.progress ?? 0}%`"
-    :title="task.title"
+    :title="task.tooltip ?? task.title"
     :style="style"
     @pointerdown="begin($event, 'move')"
     @pointermove="move"

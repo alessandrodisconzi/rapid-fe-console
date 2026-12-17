@@ -1,95 +1,42 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
-import type {
-  GanttRow,
-  GanttTask,
-  GanttZoom,
-} from "@/components/ui/charts/gantt";
-import type { Previsione } from "@/services/api-schema";
+import { computed, ref } from "vue";
+import type { GanttZoom } from "@/components/ui/charts/gantt";
+import {
+  usePianificazioneGantt,
+  type RaggruppamentoPianificazione,
+} from "@/composable/usePianificazioneGantt";
 
-/** "YYYY-MM-DD" → Date locale (new Date("YYYY-MM-DD") sarebbe in UTC) */
-const parseDay = (s: string) => {
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
+/** Orizzonte massimo ammesso dal backend */
+const GIORNI = 93;
+
+const optionsRaggruppamento: {
+  label: string;
+  value: RaggruppamentoPianificazione;
+}[] = [
+  { label: "Squadra → Cliente", value: "squadra" },
+  { label: "Cliente → Squadra", value: "cliente" },
+];
 
 const zoom = ref<GanttZoom>("week");
 const cliente = ref<number>();
+const raggruppamento = ref<RaggruppamentoPianificazione>("squadra");
 
-const { data: clienti } = useClienti();
-const { data: calendario, isFetching } = useCalendarioPianificazione();
+const { data: clienti, isFetching: isFetchingClienti } = useClienti();
+const { data: calendario, isError: isErrorCalendario } =
+  useCalendarioPianificazione(GIORNI);
+const { data: configurazione, isError: isErrorConfigurazione } =
+  useConfigurazionePianificazione();
 
-/** Avanzamento 0-100: ore consuntivate sul totale delle ore standard */
-const avanzamento = ({ ordine }: Previsione) => {
-  let fatto = 0;
-  let previsto = 0;
-  for (const a of ordine?.articoli ?? []) {
-    fatto += a.secondiConsuntivo ?? 0;
-    previsto += (a.standardOre ?? 0) * 3600;
-  }
-  return previsto ? Math.min(100, Math.round((fatto / previsto) * 100)) : 0;
-};
+const { rows, tasks, highlights, range, daVerificare } = usePianificazioneGantt(
+  calendario,
+  configurazione,
+  raggruppamento,
+  cliente,
+);
 
-/** Un ordine = una barra, dal primo all'ultimo giorno con lavoro pianificato */
-const toTask = (p: Previsione): GanttTask | undefined => {
-  // "YYYY-MM-DD": l'ordine alfabetico coincide con quello cronologico
-  const giorni = (p.blocchi ?? [])
-    .map((b) => b.data)
-    .filter((d): d is string => !!d)
-    .sort();
-  if (!giorni.length) return undefined;
-  return {
-    id: `${p.squadra}-${p.ordine?.ordineId ?? p.posizione}`,
-    title: [p.ordine?.numeroOrdine, p.ordine?.cliente]
-      .filter(Boolean)
-      .join(" - "),
-    start: parseDay(giorni[0]),
-    end: parseDay(giorni[giorni.length - 1]),
-    progress: avanzamento(p),
-  };
-};
-
-// Ogni squadra è una riga e i suoi ordini sono le barre. Se più ordini cadono
-// nello stesso giorno la squadra occupa più righe, così le barre non si coprono.
-const gantt = computed(() => {
-  const rows: GanttRow[] = [];
-  const tasks: GanttTask[] = [];
-  const perSquadra = new Map<string, Previsione[]>();
-  for (const p of calendario.value?.ordini ?? []) {
-    if (!p.squadra) continue;
-    const previsioni = perSquadra.get(p.squadra);
-    if (previsioni) previsioni.push(p);
-    else perSquadra.set(p.squadra, [p]);
-  }
-
-  for (const [squadra, previsioni] of perSquadra) {
-    const barre = previsioni
-      .filter(
-        (p) => cliente.value == null || p.ordine?.clienteId === cliente.value,
-      )
-      .map(toTask)
-      .filter((t): t is GanttTask => !!t)
-      .sort((a, b) => a.start.getTime() - b.start.getTime());
-
-    const fineRighe: Date[] = []; // fine dell'ultima barra di ogni riga
-    for (const t of barre) {
-      const libera = fineRighe.findIndex((fine) => fine < t.start);
-      const riga = libera < 0 ? fineRighe.length : libera;
-      fineRighe[riga] = t.end;
-      tasks.push({ ...t, rowId: `${squadra}-${riga}` });
-    }
-    // almeno una riga, anche se il filtro non lascia ordini alla squadra
-    for (let i = 0; i < Math.max(1, fineRighe.length); i++)
-      rows.push({ id: `${squadra}-${i}`, title: squadra });
-  }
-  return { rows, tasks };
-});
-
-const rows = computed(() => gantt.value.rows);
-
-// ref (non computed) così il drag/resize delle barre modifica i dati in locale
-const tasks = ref<GanttTask[]>([]);
-watch(gantt, (g) => (tasks.value = g.tasks), { immediate: true });
+const listTitle = computed(() =>
+  raggruppamento.value === "squadra" ? "Squadra / Cliente" : "Cliente / Squadra",
+);
 </script>
 
 <template>
@@ -101,15 +48,31 @@ watch(gantt, (g) => (tasks.value = g.tasks), { immediate: true });
         </div>
       </template>
       <template #content>
+        <Message v-if="isErrorCalendario" severity="error" class="mb-3">
+          Errore nel caricamento del calendario.
+        </Message>
+        <Message v-if="isErrorConfigurazione" severity="warn" class="mb-3">
+          Configurazione non disponibile: la capacità ridotta non è evidenziata.
+        </Message>
         <div style="height: 420px">
           <GanttRoot
-            v-model:tasks="tasks"
             v-model:zoom="zoom"
+            :tasks="tasks"
             :rows="rows"
-            list-title="Squadra"
-            @task-change="(id, r) => console.log('aggiornato', id, r)"
+            :highlights="highlights"
+            :range="range"
+            :list-title="listTitle"
+            readonly
           >
             <GanttToolbar>
+              <SelectButton
+                v-model="raggruppamento"
+                :options="optionsRaggruppamento"
+                optionLabel="label"
+                optionValue="value"
+                :allowEmpty="false"
+                aria-label="Raggruppamento"
+              />
               <Select
                 v-model="cliente"
                 :options="clienti"
@@ -120,13 +83,52 @@ watch(gantt, (g) => (tasks.value = g.tasks), { immediate: true });
                 showClear
                 class="w-60"
                 checkmark
-                :loading="isFetching"
+                :loading="isFetchingClienti"
               />
             </GanttToolbar>
             <GanttContent />
           </GanttRoot>
         </div>
+        <div class="text-muted-color mt-3 flex flex-wrap gap-4 text-sm">
+          <span class="flex items-center gap-2">
+            <span class="legenda chiuso" />Festività e chiusure
+          </span>
+          <span class="flex items-center gap-2">
+            <span class="legenda ridotta" />Capacità ridotta
+          </span>
+        </div>
+
+        <section v-if="daVerificare.length" class="mt-5">
+          <h3 class="mb-2 font-semibold">
+            Ordini da verificare o fuori periodo ({{ daVerificare.length }})
+          </h3>
+          <ul class="max-h-60 overflow-auto text-sm">
+            <li v-for="o in daVerificare" :key="o.id" class="py-1">
+              <strong>{{ o.numeroOrdine }}</strong> - {{ o.cliente }} (squadra
+              {{ o.squadra }}):
+              <span class="text-muted-color">{{ o.motivi.join("; ") }}</span>
+            </li>
+          </ul>
+        </section>
       </template>
     </Card>
   </div>
 </template>
+
+<style scoped>
+.legenda {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 3px;
+}
+.legenda.chiuso {
+  background: color-mix(in srgb, #ef4444 18%, transparent);
+}
+.legenda.ridotta {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, #f59e0b 55%, transparent) 0 4px,
+    color-mix(in srgb, #f59e0b 20%, transparent) 4px 8px
+  );
+}
+</style>

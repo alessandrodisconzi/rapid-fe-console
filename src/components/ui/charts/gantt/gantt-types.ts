@@ -16,12 +16,33 @@ export interface GanttTask extends DateRange {
   dependsOn?: string[];
   /** Riga su cui disegnare la barra (vedi `rows`). Senza `rows`: una riga per task. */
   rowId?: string;
+  /** Testo al passaggio del mouse; default: `title` */
+  tooltip?: string;
 }
 
-/** Riga del Gantt (es. un team) che può contenere più task. */
+/**
+ * Riga del Gantt (es. un team) che può contenere più task.
+ * Con `children` diventa l'intestazione comprimibile di un gruppo.
+ */
 export interface GanttRow {
   id: string;
   title: string;
+  children?: GanttRow[];
+}
+
+/** Riga visibile, dopo aver appiattito i gruppi aperti */
+export interface GanttFlatRow extends GanttRow {
+  parentId?: string;
+}
+
+/** Periodo evidenziato sullo sfondo */
+export interface GanttHighlight extends DateRange {
+  id: string;
+  /** `closed`: giorni non lavorativi; `reduced`: capacità ridotta */
+  variant: "closed" | "reduced";
+  label: string;
+  /** Righe interessate; senza, l'evidenziazione copre tutte le righe */
+  rowIds?: string[];
 }
 
 export interface GanttScaleCell {

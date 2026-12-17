@@ -7,4 +7,10 @@ export { default as GanttTimeline } from "./GanttTimeline.vue";
 export { default as GanttBar } from "./GanttBar.vue";
 export { default as GanttDependencies } from "./GanttDependencies.vue";
 export { useGantt } from "./gantt-context";
-export type { GanttRow, GanttTask, GanttZoom, DateRange } from "./gantt-types";
+export type {
+  GanttHighlight,
+  GanttRow,
+  GanttTask,
+  GanttZoom,
+  DateRange,
+} from "./gantt-types";

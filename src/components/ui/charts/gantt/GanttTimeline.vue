@@ -5,13 +5,46 @@ import { startOfDay } from "./gantt-dates";
 import GanttBar from "./GanttBar.vue";
 import GanttDependencies from "./GanttDependencies.vue";
 
-const { tasks, rows, rowHeight, headerHeight, timeline } = useGantt();
-const { scale, width, xOf, pxPerDay } = timeline;
+const {
+  tasks,
+  rows,
+  rowIndexById,
+  highlights,
+  rowHeight,
+  headerHeight,
+  timeline,
+} = useGantt();
+const { scale, width, weekends, xOf, spanOf, pxPerDay } = timeline;
 
 const todayX = computed(() => {
   const x = xOf(startOfDay(new Date()));
   return x >= 0 && x <= width.value ? x + pxPerDay.value / 2 : null;
 });
+
+/** Un rettangolo per evidenziazione, o uno per ogni riga visibile interessata */
+const bands = computed(() =>
+  highlights.value.flatMap((h) => {
+    const span = spanOf(h);
+    if (!span) return [];
+    const band = (key: string, top: number, height: number) => ({
+      key,
+      variant: h.variant,
+      label: h.label,
+      style: {
+        left: `${span.x}px`,
+        width: `${span.width}px`,
+        top: `${top}px`,
+        height: `${height}px`,
+      },
+    });
+    const rowH = rowHeight.value;
+    if (!h.rowIds) return [band(h.id, 0, rows.value.length * rowH)];
+    return h.rowIds.flatMap((rowId) => {
+      const i = rowIndexById.value.get(rowId);
+      return i === undefined ? [] : [band(`${h.id}-${rowId}`, i * rowH, rowH - 1)];
+    });
+  }),
+);
 </script>
 
 <template>
@@ -46,8 +79,28 @@ const todayX = computed(() => {
       v-for="c in scale.bottom"
       :key="c.key"
       class="g-gridline"
-      :class="{ weekend: c.weekend }"
       :style="{ left: `${c.x}px`, width: `${c.width}px` }"
+    />
+    <template v-for="(r, i) in rows" :key="r.id">
+      <div
+        v-if="r.children"
+        class="g-group-row"
+        :style="{ top: `${i * rowHeight}px`, height: `${rowHeight - 1}px` }"
+      />
+    </template>
+    <div
+      v-for="w in weekends"
+      :key="w.key"
+      class="g-weekend"
+      :style="{ left: `${w.x}px`, width: `${w.width}px` }"
+    />
+    <div
+      v-for="b in bands"
+      :key="b.key"
+      class="g-band"
+      :class="b.variant"
+      :style="b.style"
+      :title="b.label"
     />
     <div
       v-if="todayX !== null"
@@ -106,8 +159,30 @@ const todayX = computed(() => {
   border-left: 1px solid var(--g-border);
   opacity: 0.6;
 }
-.g-gridline.weekend {
-  background: color-mix(in srgb, var(--g-muted) 8%, transparent);
+.g-group-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--g-hover);
+}
+.g-weekend {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--g-muted) 12%, transparent);
+}
+.g-band {
+  position: absolute;
+}
+.g-band.closed {
+  background: color-mix(in srgb, #ef4444 18%, transparent);
+}
+.g-band.reduced {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, #f59e0b 55%, transparent) 0 4px,
+    color-mix(in srgb, #f59e0b 20%, transparent) 4px 8px
+  );
 }
 .g-today {
   position: absolute;

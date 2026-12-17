@@ -1,13 +1,26 @@
 import { inject, type InjectionKey, type Ref } from "vue";
-import type { DateRange, GanttRow, GanttTask, GanttZoom } from "./gantt-types";
+import type {
+  DateRange,
+  GanttFlatRow,
+  GanttHighlight,
+  GanttTask,
+  GanttZoom,
+} from "./gantt-types";
 import type { useTimeline } from "./useTimeline";
 
 export interface GanttContext {
   tasks: Ref<GanttTask[]>;
-  /** Righe visualizzate: `rows` passate da fuori, altrimenti una per task */
-  rows: Ref<GanttRow[]>;
-  /** Indice della riga in cui cade il task */
+  /** Righe visibili: `rows` passate da fuori (appiattite), altrimenti una per task */
+  rows: Ref<GanttFlatRow[]>;
+  /** Id della riga in cui cade il task */
+  rowIdOf: (task: GanttTask) => string;
+  /** Indice della riga in cui cade il task; -1 se la riga non è visibile */
   rowIndexOf: (task: GanttTask) => number;
+  rowIndexById: Ref<Map<string, number>>;
+  highlights: Ref<GanttHighlight[]>;
+  /** Id dei gruppi chiusi */
+  collapsed: Ref<Set<string>>;
+  toggleGroup: (id: string) => void;
   /** Intestazione della prima colonna della lista */
   listTitle: Ref<string>;
   zoom: Ref<GanttZoom>;

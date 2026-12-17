@@ -2,7 +2,13 @@
 import GanttContent from "./GanttContent.vue";
 import GanttRoot from "./GanttRoot.vue";
 import GanttToolbar from "./GanttToolbar.vue";
-import type { DateRange, GanttRow, GanttTask, GanttZoom } from "./gantt-types";
+import type {
+  DateRange,
+  GanttHighlight,
+  GanttRow,
+  GanttTask,
+  GanttZoom,
+} from "./gantt-types";
 
 const props = defineProps<{
   locale?: string;
@@ -11,6 +17,8 @@ const props = defineProps<{
   readonly?: boolean;
   rows?: GanttRow[];
   listTitle?: string;
+  highlights?: GanttHighlight[];
+  range?: DateRange;
 }>();
 const emit = defineEmits<{ taskChange: [id: string, range: DateRange] }>();
 

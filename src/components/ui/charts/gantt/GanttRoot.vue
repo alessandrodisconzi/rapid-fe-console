@@ -2,7 +2,14 @@
 import { computed, onMounted, provide, ref, toRef } from "vue";
 import { GANTT_KEY } from "./gantt-context";
 import { startOfDay } from "./gantt-dates";
-import type { DateRange, GanttRow, GanttTask, GanttZoom } from "./gantt-types";
+import type {
+  DateRange,
+  GanttFlatRow,
+  GanttHighlight,
+  GanttRow,
+  GanttTask,
+  GanttZoom,
+} from "./gantt-types";
 import { useTimeline } from "./useTimeline";
 
 const props = withDefaults(
@@ -14,6 +21,10 @@ const props = withDefaults(
     /** Righe (es. team) con più task ciascuna; i task indicano la riga con `rowId` */
     rows?: GanttRow[];
     listTitle?: string;
+    /** Periodi da evidenziare (es. festività, capacità ridotta) */
+    highlights?: GanttHighlight[];
+    /** Intervallo fisso dell'asse dei tempi; senza, si ricava dai task */
+    range?: DateRange;
   }>(),
   {
     locale: "it-IT",
@@ -22,6 +33,8 @@ const props = withDefaults(
     readonly: false,
     rows: undefined,
     listTitle: "Attività",
+    highlights: () => [],
+    range: undefined,
   },
 );
 const emit = defineEmits<{ taskChange: [id: string, range: DateRange] }>();
@@ -29,19 +42,41 @@ const emit = defineEmits<{ taskChange: [id: string, range: DateRange] }>();
 const tasks = defineModel<GanttTask[]>("tasks", { required: true });
 const zoom = defineModel<GanttZoom>("zoom", { default: "week" });
 
-const timeline = useTimeline(tasks, zoom, toRef(props, "locale"));
+const timeline = useTimeline(
+  tasks,
+  zoom,
+  toRef(props, "locale"),
+  toRef(props, "range"),
+);
 const selectedId = ref<string | null>(null);
 const previews = ref<Record<string, DateRange>>({});
 const scroller = ref<HTMLElement | null>(null);
 
-const rows = computed<GanttRow[]>(
-  () => props.rows ?? tasks.value.map((t) => ({ id: t.id, title: t.title })),
+const collapsed = ref(new Set<string>());
+function toggleGroup(id: string) {
+  if (!collapsed.value.delete(id)) collapsed.value.add(id);
+}
+
+const flatten = (rows: GanttRow[], parentId?: string): GanttFlatRow[] =>
+  rows.flatMap((r) => [
+    { ...r, parentId },
+    ...(r.children && !collapsed.value.has(r.id)
+      ? flatten(r.children, r.id)
+      : []),
+  ]);
+
+const rows = computed<GanttFlatRow[]>(() =>
+  props.rows
+    ? flatten(props.rows)
+    : tasks.value.map((t) => ({ id: t.id, title: t.title })),
 );
 const rowIndexById = computed(
   () => new Map(rows.value.map((r, i) => [r.id, i])),
 );
+const rowIdOf = (task: GanttTask) =>
+  props.rows ? (task.rowId ?? "") : task.id;
 const rowIndexOf = (task: GanttTask) =>
-  rowIndexById.value.get(props.rows ? (task.rowId ?? "") : task.id) ?? -1;
+  rowIndexById.value.get(rowIdOf(task)) ?? -1;
 
 const rangeOf = (task: GanttTask): DateRange => previews.value[task.id] ?? task;
 
@@ -63,7 +98,12 @@ function scrollToToday() {
 provide(GANTT_KEY, {
   tasks,
   rows,
+  rowIdOf,
   rowIndexOf,
+  rowIndexById,
+  highlights: toRef(props, "highlights"),
+  collapsed,
+  toggleGroup,
   listTitle: toRef(props, "listTitle"),
   zoom,
   timeline,
