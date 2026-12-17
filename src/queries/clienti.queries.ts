@@ -54,7 +54,12 @@ export const useAssignableClienti = (userId: Reactive<number | undefined>) =>
 
 // ── Scritture ───────────────────────────────────────────────────────────
 export const useCreateCliente = () =>
-  useApiMutation(clientiService.create, "Errore nella creazione del cliente", [keys.clienti.all]);
+  useApiMutation(
+    // Lo schema richiede `id` anche in creazione, ma lo assegna il backend
+    (body: Omit<ClienteDto, "id">) => clientiService.create(body as ClienteDto),
+    "Errore nella creazione del cliente",
+    [keys.clienti.all],
+  );
 
 export const useUpdateCliente = () =>
   useApiMutation(

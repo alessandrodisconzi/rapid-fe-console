@@ -122,6 +122,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/settings/clienti.[id].documenti': RouteRecordInfo<
+      '/settings/clienti.[id].documenti',
+      '/settings/clienti/:id/documenti',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/settings/codici-articolo': RouteRecordInfo<
       '/settings/codici-articolo',
       '/settings/codici-articolo',
@@ -301,6 +308,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | never
+    }
+    'src/pages/settings/clienti.[id].documenti.vue': {
+      routes:
+        | '/settings/clienti.[id].documenti'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
     }
     'src/pages/settings/codici-articolo.vue': {
       routes:
