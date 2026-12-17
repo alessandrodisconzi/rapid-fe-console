@@ -8,7 +8,7 @@
  * Quando il backend rilascia l'endpoint e `npm run generate:api` lo porta in
  * `api-schema.ts`, rimuovere la voce da qui (e il relativo mock in `src/moks`).
  */
-import type { components } from "./api-schema";
+import type { components, paths } from "./api-schema";
 
 type PageMetadata = components["schemas"]["PageMetadata"];
 
@@ -165,7 +165,7 @@ export interface DraftPaths {
   };
   /**
    * Endpoint GIÀ esistente in api-schema.ts: qui si dichiara solo il metodo che
-   * cambia (risposta con i campi in più); `paths & DraftPaths` unisce le due voci.
+   * cambia (risposta con i campi in più); `ApiPaths` unisce le due voci.
    * NON dichiarare gli altri metodi a `?: never`: annullerebbero quelli reali
    * (es. `get?: never` rende inutilizzabile `GET /api/v1/ordini`).
    */
@@ -198,3 +198,14 @@ export interface DraftPaths {
     };
   };
 }
+
+/**
+ * API reali + API in bozza. Sui path in comune i metodi in bozza sostituiscono
+ * quelli reali: con `paths & DraftPaths` un metodo nuovo su un path esistente
+ * (dichiarato `?: never` in api-schema.ts) risulterebbe `never`.
+ */
+export type ApiPaths = Omit<paths, keyof DraftPaths> & {
+  [P in keyof DraftPaths]: P extends keyof paths
+    ? Omit<paths[P], keyof DraftPaths[P]> & DraftPaths[P]
+    : DraftPaths[P];
+};

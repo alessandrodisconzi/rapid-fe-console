@@ -17,6 +17,7 @@
     "@pinia/plugin-debounce": "^2.0.0",
     "@primeicons/vue": "^8.0.2",
     "@primeuix/themes": "^3.1.1",
+    "@primevue/forms": "^5.0.6",
     "@tanstack/vue-query": "^5.104.1",
     "@vue/devtools-api": "^8.2.1",
     "@vueuse/core": "^15.0.0",
@@ -38,7 +39,8 @@
     "vue3-apexcharts": "^1.11.1",
     "vue3-toastify": "^0.2.8",
     "vuedraggable": "^4.1.0",
-    "webfontloader": "^1.6.28"
+    "webfontloader": "^1.6.28",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",

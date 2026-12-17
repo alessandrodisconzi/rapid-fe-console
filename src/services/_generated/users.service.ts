@@ -15,6 +15,10 @@ export const usersService = {
   update: (id: number, body: BodyOf<"/api/v1/users/{id}", "put">) =>
     unwrap(apiClient.PUT("/api/v1/users/{id}", { params: { path: { id } }, body })),
 
+  /** Partially update User */
+  patch: (id: number, body: BodyOf<"/api/v1/users/{id}", "patch">) =>
+    unwrap(apiClient.PATCH("/api/v1/users/{id}", { params: { path: { id } }, body })),
+
   /** Delete User */
   remove: (id: number) =>
     unwrapVoid(apiClient.DELETE("/api/v1/users/{id}", { params: { path: { id } } })),

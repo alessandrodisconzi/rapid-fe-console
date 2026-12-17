@@ -24,7 +24,11 @@ export interface paths {
         delete: operations["delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Partially update User
+         * @description Update the non-null fields supplied in the request
+         */
+        patch: operations["patch"];
         trace?: never;
     };
     "/api/v1/templates/{id}": {
@@ -56,7 +60,7 @@ export interface paths {
          * Partial update template
          * @description Partial update template
          */
-        patch: operations["patch"];
+        patch: operations["patch_1"];
         trace?: never;
     };
     "/api/v1/roles/{id}": {
@@ -408,7 +412,7 @@ export interface paths {
          * Patch Articolo
          * @description Patch Articolo
          */
-        patch: operations["patch_1"];
+        patch: operations["patch_2"];
         trace?: never;
     };
     "/api/v1/articoli-non-conformita/{id}": {
@@ -1540,7 +1544,7 @@ export interface paths {
          * Patch Cartellino
          * @description Patch Cartellino
          */
-        patch: operations["patch_2"];
+        patch: operations["patch_3"];
         trace?: never;
     };
     "/api/v1/auth/reset-validation": {
@@ -3509,6 +3513,20 @@ export interface components {
             headers?: string[];
             displayedHeaders?: string[];
         };
+        UserPatchDTO: {
+            username?: string;
+            /** Format: email */
+            email?: string;
+            name?: string;
+            lastName?: string;
+            enabled?: boolean;
+            /** Format: date-time */
+            accountExpiration?: string;
+            /** Format: date-time */
+            credentialsExpiration?: string;
+            role?: components["schemas"]["RoleMinimalDTO"];
+            cliente?: boolean;
+        };
         ResetPasswordDTO: {
             password: string;
             controlPassword: string;
@@ -3813,6 +3831,7 @@ export type CustomPagedModelArticoloMinimalDto = components['schemas']['CustomPa
 export type ArticoloNonConformitaFilter = components['schemas']['ArticoloNonConformitaFilter'];
 export type ArticoloNonConformitaMinimalDto = components['schemas']['ArticoloNonConformitaMinimalDTO'];
 export type CustomPagedModelArticoloNonConformitaMinimalDto = components['schemas']['CustomPagedModelArticoloNonConformitaMinimalDTO'];
+export type UserPatchDto = components['schemas']['UserPatchDTO'];
 export type ResetPasswordDto = components['schemas']['ResetPasswordDTO'];
 export type ArticoloCambioStatoRequest = components['schemas']['ArticoloCambioStatoRequest'];
 export type TableHeaderDto = components['schemas']['TableHeaderDTO'];
@@ -3983,6 +4002,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserPatchDTO"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDTO"];
+                };
             };
             /** @description Unauthorized */
             401: {
@@ -4198,7 +4279,7 @@ export interface operations {
             };
         };
     };
-    patch: {
+    patch_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -6383,7 +6464,7 @@ export interface operations {
             };
         };
     };
-    patch_1: {
+    patch_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -10599,7 +10680,7 @@ export interface operations {
             };
         };
     };
-    patch_2: {
+    patch_3: {
         parameters: {
             query?: never;
             header?: never;

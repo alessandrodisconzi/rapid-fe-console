@@ -55,8 +55,10 @@ declare global {
   const b64ToUint6: typeof import("./src/_helpers/base64.js").b64ToUint6
   const base64DecToArr: typeof import("./src/_helpers/base64.js").base64DecToArr
   const base64EncArr: typeof import("./src/_helpers/base64.js").base64EncArr
+  const base64ToBytes: typeof import('./src/utility/base64').base64ToBytes
   const buildArticoloFilter: typeof import('./src/services/_filters/articoli.filter').buildArticoloFilter
   const buildNcFilter: typeof import('./src/services/_filters/non-conformita.filter').buildNcFilter
+  const bytesToBase64: typeof import('./src/utility/base64').bytesToBase64
   const calendar: typeof import('./src/utility/calendar').calendar
   const cartelliniService: typeof import('./src/services/_generated/cartellini.service').cartelliniService
   const cartelliniStartedQueryOptions: typeof import('./src/queries/cartellini.queries').cartelliniStartedQueryOptions
@@ -94,7 +96,7 @@ declare global {
   const daysOfPreviousMonth: typeof import("./src/_helpers/utils.js").daysOfPreviousMonth
   const debouncedRef: typeof import('@vueuse/core').debouncedRef
   const debouncedWatch: typeof import('@vueuse/core').debouncedWatch
-  const decodeBase64: typeof import("./src/_helpers/base64.js").decodeBase64
+  const decodeBase64: typeof import('./src/utility/base64').decodeBase64
   const defineAsyncComponent: typeof import('vue').defineAsyncComponent
   const defineComponent: typeof import('vue').defineComponent
   const defineStore: typeof import('pinia').defineStore
@@ -105,7 +107,7 @@ declare global {
   const duration: typeof import('./src/utility/date').duration
   const eagerComputed: typeof import('@vueuse/core').eagerComputed
   const effectScope: typeof import('vue').effectScope
-  const encodeBase64: typeof import("./src/_helpers/base64.js").encodeBase64
+  const encodeBase64: typeof import('./src/utility/base64').encodeBase64
   const extendRef: typeof import('@vueuse/core').extendRef
   const formatCurrency: typeof import("./src/utility/common").formatCurrency
   const formatDate: typeof import("./src/utility/calendar").formatDate
@@ -454,7 +456,7 @@ declare global {
   const useDevicePixelRatio: typeof import('@vueuse/core').useDevicePixelRatio
   const useDevicesList: typeof import('@vueuse/core').useDevicesList
   const useDialog: typeof import('./src/composable/useDialog').useDialog
-  const useDialogsStore: typeof import("./src/utility/stores/dialogs").useDialogsStore
+  const useDialogsStore: typeof import('./src/stores/dialogs').useDialogsStore
   const useDictionaryStore: typeof import("./src/utility/stores/dictionary").useDictionaryStore
   const useDisplayMedia: typeof import('@vueuse/core').useDisplayMedia
   const useDocumentVisibility: typeof import('@vueuse/core').useDocumentVisibility
@@ -559,6 +561,7 @@ declare global {
   const usePatchArticolo: typeof import('./src/queries/articoli.queries').usePatchArticolo
   const usePatchCartellino: typeof import('./src/queries/cartellini.queries').usePatchCartellino
   const usePatchTemplate: typeof import('./src/queries/templates.queries').usePatchTemplate
+  const usePatchUser: typeof import('./src/queries/users.queries').usePatchUser
   const usePerformanceObserver: typeof import('@vueuse/core').usePerformanceObserver
   const usePermessi: typeof import('./src/queries/permissions.queries').usePermessi
   const usePermessii: typeof import('./src/queries/permissions.queries').usePermessii
@@ -748,10 +751,10 @@ declare global {
   export type { ApiError } from './src/services/_shared/unwrap'
   import('./src/services/_shared/unwrap')
   // @ts-ignore
-  export type { DraftSchemas, DraftPaths } from './src/services/api-schema.draft'
+  export type { DraftSchemas, DraftPaths, ApiPaths } from './src/services/api-schema.draft'
   import('./src/services/api-schema.draft')
   // @ts-ignore
-  export type { PathsApiV1NotificationsGetParametersQueryDirection, TemplateCategoria, ChecklistTipo, TipoCartellino, TipoNonConformita, NotificationType, MessageStatus, ActionType, ActionSubType, PaginaName, TipoNota, DocumentEntity, StatoArticolo, PasswordStrength, NotificationStatus, TemporalFilter, paths, webhooks, components, ProblemDetail, RoleMinimalDto, UserDto, ClienteMinimalDto, CodiceArticoloMinimalDto, TemplateDto, TemplateDocumentoDto, PermissionDto, RoleDto, Chiusura, Impostazioni, Team, Variazione, ClienteDto, CodiceArticoloDto, OrdineDto, NotaDto, DestinazioneDto, CodiceArticoloRequest, ChecklistDomandaDto, ChecklistDomandaRequest, ChecklistArticoloDto, ChecklistArticoloRisposta, ChecklistRisposte, CausaleNonConformitaRequestDto, CausaleNonConformitaDto, ArticoloMinimalDto, CartellinoDto, ChecklistArticoloMinimalDto, ArticoloDto, ArticoloNonConformitaRequestDto, ArticoloNonConformitaDto, ArticoloNonConformitaOperatoreDto, UserMinimalDto, UserWithClientiDto, TipoDocumentoDto, CustomPagedModelTipoDocumentoDto, PageMetadata, TemplateDocumentoRequestDto, TableHeaderInputDto, TableHeader, Richiesta, Esito, CustomPagedModelOrdineMinimalDto, OrdineMinimalDto, ArticoloManualDto, EntityMinimalDto, OrdineManualDto, DocumentoDto, CustomPagedModelDocumentoMinimalDto, DocumentoMinimalDto, HtmlRequestDto, StreamingResponseBody, CustomPagedModelCodiceArticoloMinimalDto, CustomPagedModelClienteMinimalDto, ChecklistTemplateDto, CartellinoFilter, CartellinoMinimalDto, CustomPagedModelCartellinoMinimalDto, CartellinoArticoliDto, RegistrationRequest, AuthenticationRequest, ArticoloFilter, ClienteFilter, CodiceArticoloFilter, OrdineFilter, CustomPagedModelArticoloMinimalDto, ArticoloNonConformitaFilter, ArticoloNonConformitaMinimalDto, CustomPagedModelArticoloNonConformitaMinimalDto, ResetPasswordDto, ArticoloCambioStatoRequest, TableHeaderDto, EntityDto, SearchDto, PermissionCheckedDto, Standard, Blocco, Calendario, Commessa, Giorno, Lavoro, Previsione, PagedModelOrdineMinimalDto, NotificationDto, PagedModelNotificationDto, UserBaseDto, DiskInfo, DatabaseInfo, DocumentiByTipoDto, DictionaryDto, CartellinoLazyDto, CartellinoUserDto, CartellinoArticoloDto, PagedModelArticoloMinimalDto, PerCodice, ProduzioneStatsDto, ArticoloNonConformitaBaseDto, Causale, NonConformitaParetoDto, NonConformitaCausaleStatsDto, $defs, operations } from './src/services/api-schema'
+  export type { PathsApiV1NotificationsGetParametersQueryDirection, TemplateCategoria, ChecklistTipo, TipoCartellino, TipoNonConformita, NotificationType, MessageStatus, ActionType, ActionSubType, PaginaName, TipoNota, DocumentEntity, StatoArticolo, PasswordStrength, NotificationStatus, TemporalFilter, paths, webhooks, components, ProblemDetail, RoleMinimalDto, UserDto, ClienteMinimalDto, CodiceArticoloMinimalDto, TemplateDto, TemplateDocumentoDto, PermissionDto, RoleDto, Chiusura, Impostazioni, Team, Variazione, ClienteDto, CodiceArticoloDto, OrdineDto, NotaDto, DestinazioneDto, CodiceArticoloRequest, ChecklistDomandaDto, ChecklistDomandaRequest, ChecklistArticoloDto, ChecklistArticoloRisposta, ChecklistRisposte, CausaleNonConformitaRequestDto, CausaleNonConformitaDto, ArticoloMinimalDto, CartellinoDto, ChecklistArticoloMinimalDto, ArticoloDto, ArticoloNonConformitaRequestDto, ArticoloNonConformitaDto, ArticoloNonConformitaOperatoreDto, UserMinimalDto, UserWithClientiDto, TipoDocumentoDto, CustomPagedModelTipoDocumentoDto, PageMetadata, TemplateDocumentoRequestDto, TableHeaderInputDto, TableHeader, Richiesta, Esito, CustomPagedModelOrdineMinimalDto, OrdineMinimalDto, ArticoloManualDto, EntityMinimalDto, OrdineManualDto, DocumentoDto, CustomPagedModelDocumentoMinimalDto, DocumentoMinimalDto, HtmlRequestDto, StreamingResponseBody, CustomPagedModelCodiceArticoloMinimalDto, CustomPagedModelClienteMinimalDto, ChecklistTemplateDto, CartellinoFilter, CartellinoMinimalDto, CustomPagedModelCartellinoMinimalDto, CartellinoArticoliDto, RegistrationRequest, AuthenticationRequest, ArticoloFilter, ClienteFilter, CodiceArticoloFilter, OrdineFilter, CustomPagedModelArticoloMinimalDto, ArticoloNonConformitaFilter, ArticoloNonConformitaMinimalDto, CustomPagedModelArticoloNonConformitaMinimalDto, UserPatchDto, ResetPasswordDto, ArticoloCambioStatoRequest, TableHeaderDto, EntityDto, SearchDto, PermissionCheckedDto, Standard, Blocco, Calendario, Commessa, Giorno, Lavoro, Previsione, PagedModelOrdineMinimalDto, NotificationDto, PagedModelNotificationDto, UserBaseDto, DiskInfo, DatabaseInfo, DocumentiByTipoDto, DictionaryDto, CartellinoLazyDto, CartellinoUserDto, CartellinoArticoloDto, PagedModelArticoloMinimalDto, PerCodice, ProduzioneStatsDto, ArticoloNonConformitaBaseDto, Causale, NonConformitaParetoDto, NonConformitaCausaleStatsDto, $defs, operations } from './src/services/api-schema'
   import('./src/services/api-schema')
   // @ts-ignore
   export type { PermessiType } from './src/utility/permessi'
@@ -766,7 +769,7 @@ declare global {
   export type { PresetName } from './src/themes/preset'
   import('./src/themes/preset')
   // @ts-ignore
-  export type { IdOf, SortBy, FetchOptions, IdTitle, DateField, CustomPagedModelDtoBase, PagedModelDtoBase, DisplayedHeaderConfig, TableHeadersType, TableHeaderItem, BaseFiltersUI, NcFiltersUI, ArticoliFiltersUI, Cartellino, DocumentoCreate, NotificationFilters } from './src/types/index'
+  export type { IdOf, SchemaShape, SortBy, FetchOptions, IdTitle, DateField, CustomPagedModelDtoBase, PagedModelDtoBase, DisplayedHeaderConfig, TableHeadersType, TableHeaderItem, BaseFiltersUI, NcFiltersUI, ArticoliFiltersUI, Cartellino, DocumentoCreate, NotificationFilters } from './src/types/index'
   import('./src/types/index')
   // @ts-ignore
   export type { Reactive, QueryKeys } from './src/queries/_shared'
@@ -820,8 +823,10 @@ declare module 'vue' {
     readonly auditService: UnwrapRef<typeof import('./src/services/_generated/audit.service')['auditService']>
     readonly authService: UnwrapRef<typeof import('./src/services/_generated/auth.service')['authService']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
+    readonly base64ToBytes: UnwrapRef<typeof import('./src/utility/base64')['base64ToBytes']>
     readonly buildArticoloFilter: UnwrapRef<typeof import('./src/services/_filters/articoli.filter')['buildArticoloFilter']>
     readonly buildNcFilter: UnwrapRef<typeof import('./src/services/_filters/non-conformita.filter')['buildNcFilter']>
+    readonly bytesToBase64: UnwrapRef<typeof import('./src/utility/base64')['bytesToBase64']>
     readonly cartelliniService: UnwrapRef<typeof import('./src/services/_generated/cartellini.service')['cartelliniService']>
     readonly cartelliniStartedQueryOptions: UnwrapRef<typeof import('./src/queries/cartellini.queries')['cartelliniStartedQueryOptions']>
     readonly causaliNonConformitaService: UnwrapRef<typeof import('./src/services/_generated/causali-non-conformita.service')['causaliNonConformitaService']>
@@ -854,6 +859,7 @@ declare module 'vue' {
     readonly dayjs: UnwrapRef<typeof import('@/plugins/dayjs')['default']>
     readonly debouncedRef: UnwrapRef<typeof import('@vueuse/core')['debouncedRef']>
     readonly debouncedWatch: UnwrapRef<typeof import('@vueuse/core')['debouncedWatch']>
+    readonly decodeBase64: UnwrapRef<typeof import('./src/utility/base64')['decodeBase64']>
     readonly defineAsyncComponent: UnwrapRef<typeof import('vue')['defineAsyncComponent']>
     readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
     readonly defineStore: UnwrapRef<typeof import('pinia')['defineStore']>
@@ -862,6 +868,7 @@ declare module 'vue' {
     readonly documentiService: UnwrapRef<typeof import('./src/services/_generated/documenti.service')['documentiService']>
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
+    readonly encodeBase64: UnwrapRef<typeof import('./src/utility/base64')['encodeBase64']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
     readonly formatDuration: UnwrapRef<typeof import('./src/utility/date')['formatDuration']>
     readonly fromDbDate: UnwrapRef<typeof import('./src/utility/date')['fromDbDate']>
@@ -1143,7 +1150,6 @@ declare module 'vue' {
     readonly useDeviceOrientation: UnwrapRef<typeof import('@vueuse/core')['useDeviceOrientation']>
     readonly useDevicePixelRatio: UnwrapRef<typeof import('@vueuse/core')['useDevicePixelRatio']>
     readonly useDevicesList: UnwrapRef<typeof import('@vueuse/core')['useDevicesList']>
-    readonly useDialog: UnwrapRef<typeof import('./src/composable/useDialog')['useDialog']>
     readonly useDisplayMedia: UnwrapRef<typeof import('@vueuse/core')['useDisplayMedia']>
     readonly useDocumentVisibility: UnwrapRef<typeof import('@vueuse/core')['useDocumentVisibility']>
     readonly useDocumenti: UnwrapRef<typeof import('./src/queries/documenti.queries')['useDocumenti']>
@@ -1241,6 +1247,7 @@ declare module 'vue' {
     readonly usePatchArticolo: UnwrapRef<typeof import('./src/queries/articoli.queries')['usePatchArticolo']>
     readonly usePatchCartellino: UnwrapRef<typeof import('./src/queries/cartellini.queries')['usePatchCartellino']>
     readonly usePatchTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['usePatchTemplate']>
+    readonly usePatchUser: UnwrapRef<typeof import('./src/queries/users.queries')['usePatchUser']>
     readonly usePerformanceObserver: UnwrapRef<typeof import('@vueuse/core')['usePerformanceObserver']>
     readonly usePermessi: UnwrapRef<typeof import('./src/queries/permissions.queries')['usePermessi']>
     readonly usePermessii: UnwrapRef<typeof import('./src/queries/permissions.queries')['usePermessii']>

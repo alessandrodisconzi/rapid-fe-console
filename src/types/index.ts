@@ -6,9 +6,13 @@ import type {
   PageMetadata,
   TipoNonConformita,
 } from "@/services/api-schema";
+import type z from "zod";
 
 /** Helper: estrae il tipo di `id` da T */
 export type IdOf<T extends { id: any }> = T["id"];
+
+// Vincola lo schema ai campi del DTO: se l'API cambia, l'errore emerge in compilazione
+export type SchemaShape<T> = { [K in keyof T]: z.ZodType<T[K]> };
 
 export interface SortBy {
   key: string;

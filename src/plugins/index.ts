@@ -8,6 +8,7 @@
 import { loadFonts } from "./webfontloader";
 import PrimeVue, { primeVueOptions } from "./primevue";
 import ConfirmationService from "primevue/confirmationservice";
+import DialogService from "primevue/dialogservice";
 import Vue3Toasity from "vue3-toastify";
 import "vue3-toastify/dist/index.css";
 import "./dayjs";
@@ -23,6 +24,7 @@ export function registerPlugins(app: any) {
     .use(i18n)
     .use(PrimeVue, primeVueOptions)
     .use(ConfirmationService)
+    .use(DialogService)
     .use(Vue3Toasity, {
       autoClose: 3000,
       limit: 5,

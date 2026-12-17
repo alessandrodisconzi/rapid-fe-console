@@ -1,6 +1,10 @@
 import { computed, toValue } from "vue";
 import { queryOptions, useQuery } from "@tanstack/vue-query";
-import type { ResetPasswordDto, UserDto } from "@/services/api-schema";
+import type {
+  ResetPasswordDto,
+  UserDto,
+  UserPatchDto,
+} from "@/services/api-schema";
 import { usersService } from "@/services/_generated/users.service";
 import { keys } from "./keys";
 import { hasValue, useApiMutation, type Reactive } from "./_shared";
@@ -89,6 +93,14 @@ const invalidate = [keys.users.all] as const;
 export const useUpdateUser = () =>
   useApiMutation(
     (v: { id: number; body: UserDto }) => usersService.update(v.id, v.body),
+    "Errore nell'aggiornamento dell'utente",
+    invalidate,
+  );
+
+/** Aggiornamento parziale: i campi assenti nel body restano invariati. */
+export const usePatchUser = () =>
+  useApiMutation(
+    (v: { id: number; body: UserPatchDto }) => usersService.patch(v.id, v.body),
     "Errore nell'aggiornamento dell'utente",
     invalidate,
   );

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // import { logger } from "./utility";
+import DynamicDialog from "primevue/dynamicdialog";
 import layoutWrapper from "./layout/layout-wrapper.vue";
 
 // const dialogsStore = useDialogsStore();
@@ -35,6 +36,8 @@ import layoutWrapper from "./layout/layout-wrapper.vue";
 <template>
   <div class="app">
     <layout-wrapper />
+    <!-- Outlet unico per le dialog aperte con useDialog() di PrimeVue -->
+    <DynamicDialog />
     <!-- <component
     :is="dialog.component"
     v-for="dialog in dialogsStore.dialogs.values()"

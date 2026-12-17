@@ -1,6 +1,5 @@
 import createClient, { type Middleware } from "openapi-fetch";
-import type { paths } from "../api-schema";
-import type { DraftPaths } from "../api-schema.draft";
+import type { ApiPaths } from "../api-schema.draft";
 import { useAuthenticationStore } from "@/stores/authentication";
 import { logger } from "@/utility/logger";
 
@@ -59,8 +58,8 @@ const errorMiddleware: Middleware = {
   },
 };
 
-// DraftPaths: endpoint non ancora sviluppati, serviti in dev dai mock MSW (src/moks)
-export const apiClient = createClient<paths & DraftPaths>({
+// ApiPaths include gli endpoint non ancora sviluppati, serviti in dev dai mock MSW (src/moks)
+export const apiClient = createClient<ApiPaths>({
   baseUrl: `${import.meta.env.VITE_APP_BASEURL_API as string}`,
 });
 

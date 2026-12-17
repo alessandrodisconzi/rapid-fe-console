@@ -13,9 +13,17 @@ export const useLogin = () =>
     "Credenziali non valide",
   );
 
+// callback: pagina dell'app utenti in cui confermare l'account e impostare la password
 export const useRegister = () =>
   useApiMutation(
-    (body: RegistrationRequest) => authService.register(body),
+    (body: Omit<RegistrationRequest, "callback">) =>
+      authService.register({
+        ...body,
+        callback: encodeBase64(
+          `${import.meta.env.VITE_APP_REGISTER_CALLBACK_URL}`,
+        ),
+        cliente: false,
+      }),
     "Errore nella registrazione dell'utente",
     [keys.users.all],
   );
