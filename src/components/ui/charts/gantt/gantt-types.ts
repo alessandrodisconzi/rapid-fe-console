@@ -1,8 +1,16 @@
+/**
+ * - `day`: ore lavorative di ogni giornata
+ * - `week`: giorni, con le barre posizionate in base all'orario
+ * - `month`: giorni interi
+ */
 export type GanttZoom = "day" | "week" | "month";
 
 export interface DateRange {
   start: Date;
-  /** Inclusivo: l'ultimo giorno di lavoro */
+  /**
+   * Inclusivo: l'ultimo giorno di lavoro. Con un orario diverso da mezzanotte è
+   * l'istante di fine, usato dagli zoom `day` e `week`.
+   */
   end: Date;
 }
 

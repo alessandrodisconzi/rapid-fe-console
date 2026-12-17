@@ -7,6 +7,7 @@ export { default as GanttTimeline } from "./GanttTimeline.vue";
 export { default as GanttBar } from "./GanttBar.vue";
 export { default as GanttDependencies } from "./GanttDependencies.vue";
 export { useGantt } from "./gantt-context";
+export { atWorkdayFraction } from "./gantt-dates";
 export type {
   GanttHighlight,
   GanttRow,

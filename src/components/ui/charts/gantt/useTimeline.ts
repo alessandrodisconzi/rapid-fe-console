@@ -3,7 +3,10 @@ import {
   addDays,
   diffDays,
   floorTo,
+  isMidnight,
   segments,
+  WORKDAY_CELLS,
+  workdayFraction,
   type DateUnit,
 } from "./gantt-dates";
 import type {
@@ -14,29 +17,33 @@ import type {
 } from "./gantt-types";
 
 export const PX_PER_DAY: Record<GanttZoom, number> = {
-  day: 40,
-  week: 16,
-  month: 5,
+  day: 960, // 80px per ora lavorativa
+  week: 160,
+  month: 40,
 };
 
 const SCALES: Record<
   GanttZoom,
   {
     top: [DateUnit, Intl.DateTimeFormatOptions];
-    bottom: [DateUnit, Intl.DateTimeFormatOptions];
+    /** `hours`: le ore lavorative di ogni giorno */
+    bottom: [DateUnit, Intl.DateTimeFormatOptions] | "hours";
   }
 > = {
   day: {
-    top: ["month", { month: "long", year: "numeric" }],
-    bottom: ["day", { day: "numeric" }],
+    top: [
+      "day",
+      { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+    ],
+    bottom: "hours",
   },
   week: {
-    top: ["month", { month: "long", year: "numeric" }],
-    bottom: ["week", { day: "numeric", month: "short" }],
+    top: ["week", { day: "numeric", month: "long", year: "numeric" }],
+    bottom: ["day", { weekday: "short", day: "numeric" }],
   },
   month: {
-    top: ["year", { year: "numeric" }],
-    bottom: ["month", { month: "short" }],
+    top: ["month", { month: "long", year: "numeric" }],
+    bottom: ["day", { day: "numeric" }],
   },
 };
 
@@ -73,7 +80,18 @@ export function useTimeline(
   );
   const width = computed(() => totalDays.value * pxPerDay.value);
 
-  const xOf = (d: Date) => diffDays(range.value.start, d) * pxPerDay.value;
+  /** Nello zoom mensile le barre occupano giorni interi, l'orario non conta */
+  const hourly = computed(() => zoom.value !== "month");
+
+  const xOf = (d: Date) =>
+    (diffDays(range.value.start, d) + (hourly.value ? workdayFraction(d) : 0)) *
+    pxPerDay.value;
+
+  /** Bordo destro di un intervallo che finisce in `end` (giorno incluso o istante) */
+  const endXOf = (end: Date) =>
+    hourly.value && !isMidnight(end)
+      ? xOf(end)
+      : (diffDays(range.value.start, end) + 1) * pxPerDay.value;
 
   function buildCells([unit, format]: [
     DateUnit,
@@ -86,7 +104,10 @@ export function useTimeline(
       const to = Math.min(diffDays(start, s.end), totalDays.value);
       return {
         key: `${unit}-${s.start.getTime()}`,
-        label: fmt.format(s.start),
+        label:
+          unit === "week"
+            ? fmt.formatRange(s.start, addDays(s.end, -1))
+            : fmt.format(s.start),
         x: from * pxPerDay.value,
         width: (to - from) * pxPerDay.value,
         weekend: unit === "day" && [0, 6].includes(s.start.getDay()),
@@ -94,10 +115,26 @@ export function useTimeline(
     });
   }
 
-  const scale = computed(() => ({
-    top: buildCells(SCALES[zoom.value].top),
-    bottom: buildCells(SCALES[zoom.value].bottom),
-  }));
+  function buildHourCells(): GanttScaleCell[] {
+    const { start, end } = range.value;
+    const width = pxPerDay.value / WORKDAY_CELLS.length;
+    return segments(start, end, "day").flatMap((day, d) =>
+      WORKDAY_CELLS.map((hour, i) => ({
+        key: `hour-${day.start.getTime()}-${hour}`,
+        label: `${hour}:00`,
+        x: d * pxPerDay.value + i * width,
+        width,
+      })),
+    );
+  }
+
+  const scale = computed(() => {
+    const { top, bottom } = SCALES[zoom.value];
+    return {
+      top: buildCells(top),
+      bottom: bottom === "hours" ? buildHourCells() : buildCells(bottom),
+    };
+  });
 
   /** Posizione di un intervallo, limitata all'asse; undefined se è tutto fuori */
   function spanOf({ start, end }: DateRange) {
@@ -115,5 +152,15 @@ export function useTimeline(
     }),
   );
 
-  return { range, pxPerDay, width, scale, weekends, xOf, spanOf };
+  return {
+    range,
+    pxPerDay,
+    hourly,
+    width,
+    scale,
+    weekends,
+    xOf,
+    endXOf,
+    spanOf,
+  };
 }

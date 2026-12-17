@@ -3,7 +3,7 @@ import { computed, useId } from "vue";
 import { useGantt } from "./gantt-context";
 
 const { tasks, rows, rowHeight, rangeOf, rowIndexOf, timeline } = useGantt();
-const { width, xOf, pxPerDay } = timeline;
+const { width, xOf, endXOf } = timeline;
 const markerId = useId();
 const GAP = 10;
 
@@ -21,7 +21,7 @@ const paths = computed(() => {
       if (!pred || pred === succ) continue;
       const i = rowIndexOf(pred);
       if (i < 0) continue;
-      const x1 = xOf(rangeOf(pred).end) + pxPerDay.value;
+      const x1 = endXOf(rangeOf(pred).end);
       const x2 = xOf(rangeOf(succ).start);
       const y1 = i * h + h / 2;
       const y2 = j * h + h / 2;

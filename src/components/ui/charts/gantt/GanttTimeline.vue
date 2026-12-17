@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useIntervalFn, useNow } from "@vueuse/core";
 import { useGantt } from "./gantt-context.ts";
 import { startOfDay } from "./gantt-dates";
 import GanttBar from "./GanttBar.vue";
@@ -12,13 +13,19 @@ const {
   highlights,
   rowHeight,
   headerHeight,
+  listWidth,
   timeline,
 } = useGantt();
-const { scale, width, weekends, xOf, spanOf, pxPerDay } = timeline;
+const { scale, width, weekends, xOf, spanOf, pxPerDay, hourly } = timeline;
 
+const now = useNow({ scheduler: (update) => useIntervalFn(update, 60_000) });
+
+/** Ora attuale, oppure la metà di oggi se lo zoom non mostra gli orari */
 const todayX = computed(() => {
-  const x = xOf(startOfDay(new Date()));
-  return x >= 0 && x <= width.value ? x + pxPerDay.value / 2 : null;
+  const x = hourly.value
+    ? xOf(now.value)
+    : xOf(startOfDay(now.value)) + pxPerDay.value / 2;
+  return x >= 0 && x <= width.value ? x : null;
 });
 
 /** Un rettangolo per evidenziazione, o uno per ogni riga visibile interessata */
@@ -62,7 +69,9 @@ const bands = computed(() =>
         :class="{ weekend: c.weekend }"
         :style="{ left: `${c.x}px`, width: `${c.width}px` }"
       >
-        {{ c.label }}
+        <span class="g-scale-label" :style="{ left: `calc(${listWidth}px + 0.5rem)` }">{{
+          c.label
+        }}</span>
       </div>
     </div>
   </div>
@@ -134,12 +143,17 @@ const bands = computed(() =>
   display: flex;
   align-items: center;
   padding: 0 0.5rem;
-  overflow: hidden;
+  /* clip e non hidden: l'etichetta sticky deve seguire lo scroller */
+  overflow: clip;
   white-space: nowrap;
   box-sizing: border-box;
   border-left: 1px solid var(--g-border);
   color: var(--g-muted);
   font-size: 0.8rem;
+}
+/* Il giorno o il mese in corso resta leggibile durante lo scorrimento */
+.g-scale-label {
+  position: sticky;
 }
 .g-time-body {
   grid-area: 2 / 2;

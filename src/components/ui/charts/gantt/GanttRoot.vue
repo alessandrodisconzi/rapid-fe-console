@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, provide, ref, toRef } from "vue";
+import { computed, nextTick, onMounted, provide, ref, toRef, watch } from "vue";
 import { GANTT_KEY } from "./gantt-context";
-import { startOfDay } from "./gantt-dates";
+import { diffDays, floorTo, startOfDay } from "./gantt-dates";
 import type {
   DateRange,
   GanttFlatRow,
@@ -10,7 +10,7 @@ import type {
   GanttTask,
   GanttZoom,
 } from "./gantt-types";
-import { useTimeline } from "./useTimeline";
+import { PX_PER_DAY, useTimeline } from "./useTimeline";
 
 const props = withDefaults(
   defineProps<{
@@ -85,15 +85,39 @@ function updateTask(id: string, range: DateRange) {
   emit("taskChange", id, range);
 }
 
-function scrollToToday() {
+/** Porta in vista oggi: il giorno o la settimana dall'inizio, nel mese al centro */
+function showToday(behavior: ScrollBehavior) {
   const el = scroller.value;
   if (!el) return;
-  const x = timeline.xOf(startOfDay(new Date()));
-  el.scrollTo({
-    left: Math.max(0, x - (el.clientWidth - props.listWidth) / 2),
-    behavior: "smooth",
-  });
+  const today = startOfDay(new Date());
+  const left =
+    zoom.value === "month"
+      ? timeline.xOf(today) - (el.clientWidth - props.listWidth) / 2
+      : timeline.xOf(floorTo(today, zoom.value));
+  el.scrollTo({ left: Math.max(0, left), behavior });
 }
+const scrollToToday = () => showToday("smooth");
+
+// Al cambio di zoom si resta sullo stesso periodo: su oggi se era in vista,
+// altrimenti sul primo giorno visibile
+watch(zoom, async (_, previous) => {
+  const el = scroller.value;
+  if (!el) return;
+  const px = PX_PER_DAY[previous];
+  const first = el.scrollLeft / px;
+  const last = first + (el.clientWidth - props.listWidth) / px;
+  const today = diffDays(timeline.range.value.start, new Date());
+  await nextTick();
+  if (today + 1 > first && today < last) showToday("instant");
+  else el.scrollLeft = Math.floor(first) * timeline.pxPerDay.value;
+});
+
+// L'intervallo può arrivare dopo il montaggio, insieme ai dati
+watch(
+  () => props.range?.start.getTime(),
+  () => showToday("instant"),
+  { flush: "post" },
+);
 
 provide(GANTT_KEY, {
   tasks,
@@ -119,7 +143,7 @@ provide(GANTT_KEY, {
   scrollToToday,
 });
 
-onMounted(scrollToToday);
+onMounted(() => showToday("instant"));
 </script>
 
 <template>

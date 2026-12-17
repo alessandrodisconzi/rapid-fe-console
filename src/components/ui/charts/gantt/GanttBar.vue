@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useGantt } from "./gantt-context";
-import { addDays, diffDays } from "./gantt-dates";
+import { diffDays, isMidnight, shiftDays } from "./gantt-dates";
 import type { DateRange, GanttTask } from "./gantt-types";
 
 type Mode = "move" | "start" | "end";
@@ -10,6 +10,7 @@ const props = defineProps<{ task: GanttTask }>();
 const {
   timeline,
   rowHeight,
+  listWidth,
   readonly,
   previews,
   rangeOf,
@@ -21,11 +22,24 @@ const {
 const el = ref<HTMLElement | null>(null);
 const range = computed(() => rangeOf(props.task));
 
+/** Larghezza minima: anche la lavorazione più breve resta visibile */
+const MIN_WIDTH = 6;
+/** Sotto questa larghezza il testo non ci sta e va a destra della barra */
+const MIN_LABEL_WIDTH = 80;
+
+const left = computed(() => timeline.xOf(range.value.start));
+const width = computed(() =>
+  Math.max(MIN_WIDTH, timeline.endXOf(range.value.end) - left.value),
+);
+const labelOutside = computed(
+  () => timeline.hourly.value && width.value < MIN_LABEL_WIDTH,
+);
+
 const style = computed(() => {
   const h = rowHeight.value;
   return {
-    left: `${timeline.xOf(range.value.start)}px`,
-    width: `${(diffDays(range.value.start, range.value.end) + 1) * timeline.pxPerDay.value}px`,
+    left: `${left.value}px`,
+    width: `${width.value}px`,
     top: `${rowIndexOf(props.task) * h + h * 0.2}px`,
     height: `${h * 0.6}px`,
     background: props.task.color ?? "var(--g-accent)",
@@ -35,10 +49,17 @@ const style = computed(() => {
 function shift(r: DateRange, mode: Mode, delta: number): DateRange {
   const span = diffDays(r.start, r.end);
   if (mode === "move")
-    return { start: addDays(r.start, delta), end: addDays(r.end, delta) };
-  if (mode === "start")
-    return { start: addDays(r.start, Math.min(delta, span)), end: r.end };
-  return { start: r.start, end: addDays(r.end, Math.max(delta, -span)) };
+    return { start: shiftDays(r.start, delta), end: shiftDays(r.end, delta) };
+  const next =
+    mode === "start"
+      ? { start: shiftDays(r.start, Math.min(delta, span)), end: r.end }
+      : { start: r.start, end: shiftDays(r.end, Math.max(delta, -span)) };
+  // Nello stesso giorno l'orario di fine può precedere quello di inizio
+  const invalid =
+    diffDays(next.start, next.end) === 0 &&
+    !isMidnight(next.end) &&
+    next.end <= next.start;
+  return invalid ? r : next;
 }
 
 let drag: { mode: Mode; originX: number; range: DateRange } | null = null;
@@ -94,7 +115,11 @@ function onKey(e: KeyboardEvent) {
     v-if="rowIndexOf(task) >= 0"
     ref="el"
     class="g-bar"
-    :class="{ selected: task.id === selectedId, readonly }"
+    :class="{
+      selected: task.id === selectedId,
+      readonly,
+      'label-outside': labelOutside,
+    }"
     role="button"
     tabindex="0"
     :aria-label="`${task.title}, avanzamento ${task.progress ?? 0}%`"
@@ -107,7 +132,10 @@ function onKey(e: KeyboardEvent) {
     @keydown="onKey"
   >
     <span class="g-progress" :style="{ width: `${task.progress ?? 0}%` }" />
-    <span class="g-label">{{ task.title }}</span>
+    <span
+      class="g-label"
+      :style="labelOutside ? undefined : { left: `${listWidth}px` }"
+      >{{ task.title }}</span>
     <template v-if="!readonly">
       <span class="g-handle start" @pointerdown.stop="begin($event, 'start')" />
       <span class="g-handle end" @pointerdown.stop="begin($event, 'end')" />
@@ -121,13 +149,17 @@ function onKey(e: KeyboardEvent) {
   z-index: 2;
   display: flex;
   align-items: center;
-  overflow: hidden;
+  /* clip e non hidden: l'etichetta sticky deve seguire lo scroller */
+  overflow: clip;
   border-radius: 6px;
   color: #fff;
   cursor: grab;
   user-select: none;
   touch-action: none;
   box-sizing: border-box;
+}
+.g-bar.label-outside {
+  overflow: visible;
 }
 .g-bar.readonly {
   cursor: default;
@@ -143,15 +175,23 @@ function onKey(e: KeyboardEvent) {
 .g-progress {
   position: absolute;
   inset: 0 auto 0 0;
+  border-radius: inherit;
   background: rgb(0 0 0 / 0.25);
   pointer-events: none;
 }
+/* Resta leggibile anche quando l'inizio della barra è fuori vista */
 .g-label {
-  position: relative;
+  position: sticky;
   padding: 0 0.6rem;
   font-size: 0.8rem;
   white-space: nowrap;
   pointer-events: none;
+}
+.label-outside .g-label {
+  position: absolute;
+  left: 100%;
+  padding: 0 0.3rem;
+  color: var(--g-text);
 }
 .g-handle {
   position: absolute;

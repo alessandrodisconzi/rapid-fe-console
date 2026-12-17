@@ -1,11 +1,12 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { groupBy, sortBy } from "lodash-es";
 import dayjs from "@/plugins/dayjs";
-import type {
-  DateRange,
-  GanttHighlight,
-  GanttRow,
-  GanttTask,
+import {
+  atWorkdayFraction,
+  type DateRange,
+  type GanttHighlight,
+  type GanttRow,
+  type GanttTask,
 } from "@/components/ui/charts/gantt";
 import type {
   Calendario,
@@ -66,14 +67,49 @@ const avanzamento = ({ ordine }: Previsione) => {
   return previsto ? Math.min(100, Math.round((fatto / previsto) * 100)) : 0;
 };
 
-/** Un ordine = una barra, dal primo all'ultimo giorno con lavoro pianificato */
-const toTask = (p: Previsione): GanttTask | undefined => {
-  // "YYYY-MM-DD": l'ordine alfabetico coincide con quello cronologico
-  const giorni = (p.blocchi ?? [])
-    .map((b) => b.data)
-    .filter((d): d is string => !!d)
-    .sort();
-  if (!giorni.length) return undefined;
+/**
+ * Inizio e fine indicativi di ogni ordine. Il backend pianifica ore-uomo al
+ * giorno, senza orari, e ogni squadra lavora gli ordini in coda uno dopo
+ * l'altro: la capacità giornaliera viene quindi distribuita in proporzione
+ * sulla giornata lavorativa del Gantt.
+ */
+const calcolaOrari = (calendario?: Calendario) => {
+  const chiave = (squadra?: string, data?: string) => `${squadra}|${data}`;
+  const capacita = new Map(
+    (calendario?.giorni ?? []).map((g) => [
+      chiave(g.squadra, g.data),
+      g.capacitaSecondi ?? 0,
+    ]),
+  );
+  const usati = new Map<string, number>();
+  const orari = new Map<Previsione, DateRange>();
+  for (const p of sortBy(calendario?.ordini ?? [], (o) => o.posizione)) {
+    for (const { data, secondi = 0 } of p.blocchi ?? []) {
+      if (!data) continue;
+      const k = chiave(p.squadra, data);
+      const da = usati.get(k) ?? 0;
+      const a = da + secondi;
+      usati.set(k, a);
+      const totale = Math.max(capacita.get(k) ?? 0, a) || 1;
+      const giorno = parseDay(data);
+      const start = atWorkdayFraction(giorno, da / totale);
+      const end = atWorkdayFraction(giorno, a / totale);
+      const orario = orari.get(p);
+      orari.set(p, {
+        start: orario && orario.start < start ? orario.start : start,
+        end: orario && orario.end > end ? orario.end : end,
+      });
+    }
+  }
+  return orari;
+};
+
+const formatOrario = (d: Date) => dayjs(d).format("DD/MM/YYYY HH:mm");
+
+/** Un ordine = una barra, dall'inizio del primo blocco alla fine dell'ultimo */
+const toTask = (p: Previsione, orario?: DateRange): GanttTask | undefined => {
+  if (!orario) return undefined;
+  const secondi = (p.blocchi ?? []).reduce((s, b) => s + (b.secondi ?? 0), 0);
   const title = [p.ordine?.numeroOrdine, p.ordine?.cliente]
     .filter(Boolean)
     .join(" - ");
@@ -81,12 +117,13 @@ const toTask = (p: Previsione): GanttTask | undefined => {
   return {
     id: idOrdine(p),
     title,
-    start: parseDay(giorni[0]),
-    end: parseDay(giorni[giorni.length - 1]),
+    ...orario,
     progress,
     tooltip: [
       title,
       `Squadra: ${p.squadra}`,
+      `Orario indicativo: ${formatOrario(orario.start)} – ${formatOrario(orario.end)}`,
+      `Ore-uomo nel periodo: ${formatOre(secondi)}`,
       `Evasione stimata: ${p.evasioneStimata ? formatDay(p.evasioneStimata) : "non disponibile"}`,
       `Ore consuntivate sulle matricole aperte: ${progress}%`,
       ...(p.avvisi ?? []).map(testoAvviso),
@@ -96,16 +133,24 @@ const toTask = (p: Previsione): GanttTask | undefined => {
 
 /**
  * Distribuisce le barre su più righe quando si sovrappongono (più ordini nello
- * stesso giorno). Restituisce sempre almeno una riga, anche senza barre.
+ * stesso giorno: nello zoom mensile occupano giorni interi). Restituisce sempre
+ * almeno una riga, anche senza barre.
  */
-const disponi = (id: string, title: string, previsioni: Previsione[]) => {
+const disponi = (
+  id: string,
+  title: string,
+  previsioni: Previsione[],
+  orari: Map<Previsione, DateRange>,
+) => {
   const barre = sortBy(
-    previsioni.map(toTask).filter((t): t is GanttTask => !!t),
+    previsioni.map((p) => toTask(p, orari.get(p))).filter((t): t is GanttTask => !!t),
     (t) => t.start.getTime(),
   );
   const fineRighe: Date[] = []; // fine dell'ultima barra di ogni riga
   const tasks = barre.map((t) => {
-    const libera = fineRighe.findIndex((fine) => fine < t.start);
+    const libera = fineRighe.findIndex((fine) =>
+      dayjs(fine).isBefore(t.start, "day"),
+    );
     const riga = libera < 0 ? fineRighe.length : libera;
     fineRighe[riga] = t.end;
     return { ...t, rowId: `${id}|${riga}` };
@@ -207,6 +252,9 @@ export function usePianificazioneGantt(
     );
   });
 
+  // Su tutti gli ordini: il filtro cliente non deve spostare le barre
+  const orari = computed(() => calcolaOrari(toValue(calendario)));
+
   /** Giorni coperti dal calendario, senza le ripetizioni per squadra */
   const giorni = computed(() => {
     const chiusi = new Map<string, boolean>();
@@ -246,7 +294,7 @@ export function usePianificazioneGantt(
           ([, ordini]) => nomeCliente(ordini[0]),
         );
         const figli = clienti.map(([c, ordini]) =>
-          disponi(`${id}|c:${c}`, nomeCliente(ordini[0]), ordini),
+          disponi(`${id}|c:${c}`, nomeCliente(ordini[0]), ordini, orari.value),
         );
         rows.push({ id, title: squadra, children: figli.flatMap((f) => f.rows) });
         tasks.push(...figli.flatMap((f) => f.tasks));
@@ -264,7 +312,12 @@ export function usePianificazioneGantt(
         );
         const children: GanttRow[] = [];
         for (const [squadra, ordiniSquadra] of squadre) {
-          const figlio = disponi(`${id}|s:${squadra}`, squadra, ordiniSquadra);
+          const figlio = disponi(
+            `${id}|s:${squadra}`,
+            squadra,
+            ordiniSquadra,
+            orari.value,
+          );
           children.push(...figlio.rows);
           tasks.push(...figlio.tasks);
           righeSquadra.set(squadra, [
