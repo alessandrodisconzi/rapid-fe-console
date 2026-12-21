@@ -5,7 +5,7 @@ import {
   toChecklistDomandaDraft,
   toChecklistDomandeDto,
   type ChecklistDomandaDraft,
-} from "@/composable/useChecklistDraft";
+} from "@/components/checklists/checklists";
 import type { ChecklistDomandaDto } from "@/services/api-schema";
 
 // Il punto nel nome del file evita che la pagina venga annidata in checklists.vue

@@ -6,7 +6,7 @@ import {
   checklistTipo,
   newChecklistDomandaDraft,
   type ChecklistDomandaDraft,
-} from "@/composable/useChecklistDraft";
+} from "./checklists";
 
 // Elenco ordinabile delle domande di una checklist: modifica testo, tipo e obbligatorietà
 const domande = defineModel<ChecklistDomandaDraft[]>({ required: true });

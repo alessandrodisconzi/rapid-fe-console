@@ -6,7 +6,7 @@ import {
   toChecklistDomandaDraft,
   toChecklistDomandeDto,
   type ChecklistDomandaDraft,
-} from "@/composable/useChecklistDraft";
+} from "@/components/checklists/checklists";
 
 // Con `?idTemplate=<id>` la nuova checklist parte dalle domande di quel template (clonazione)
 const route = useRoute("/settings/checklists.crea");
