@@ -129,6 +129,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/settings/checklists.[id].modifica': RouteRecordInfo<
+      '/settings/checklists.[id].modifica',
+      '/settings/checklists/:id/modifica',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/settings/checklists.crea': RouteRecordInfo<
+      '/settings/checklists.crea',
+      '/settings/checklists/crea',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/settings/clienti': RouteRecordInfo<
       '/settings/clienti',
       '/settings/clienti',
@@ -326,6 +340,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/settings/checklists.vue': {
       routes:
         | '/settings/checklists'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/settings/checklists.[id].modifica.vue': {
+      routes:
+        | '/settings/checklists.[id].modifica'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/settings/checklists.crea.vue': {
+      routes:
+        | '/settings/checklists.crea'
       views:
         | never
       pathParamNames:

@@ -8,7 +8,7 @@ import { Plus } from "@primeicons/vue";
       <template #title>
         <div class="flex justify-between">
           <div>Checklists</div>
-          <Button>
+          <Button @click="$router.push({ name: '/settings/checklists.crea' })">
             <Plus />
             Nuova checklist
           </Button>

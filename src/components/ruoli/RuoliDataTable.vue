@@ -14,7 +14,7 @@ const { data: result, isPending } = useRoles();
 
 const confirm = useConfirm();
 const { mutate: deleteRuolo } = useDeleteRole();
-const handleDeleteRuolo = (event: Event, roleId: number) => {
+const handleDelete = (event: Event, roleId: number) => {
   confirm.require({
     target: event.currentTarget as HTMLElement,
     message:
@@ -48,7 +48,7 @@ const dialogProps = {
   breakpoints: { "1024px": "95vw" },
 };
 
-const handleEditRuolo = (role: RoleDto) => {
+const handleEdit = (role: RoleDto) => {
   dialog.open(ModificaRuoloDialog, {
     data: { role },
     props: { ...dialogProps, header: "Modifica Ruolo" },
@@ -56,7 +56,7 @@ const handleEditRuolo = (role: RoleDto) => {
 };
 
 // Apre la dialog di creazione con il form precompilato
-const handleCloneRuolo = (role: RoleDto) => {
+const handleClone = (role: RoleDto) => {
   dialog.open(CreaRuoloDialog, {
     data: { role },
     props: { ...dialogProps, header: `Clona ruolo: ${role.description}` },
@@ -86,7 +86,7 @@ const handleCloneRuolo = (role: RoleDto) => {
           rounded
           size="small"
           variant="text"
-          @click="handleEditRuolo(data)"
+          @click="handleEdit(data)"
           v-tooltip="'Modifica'"
         >
           <PenToSquare></PenToSquare>
@@ -97,7 +97,7 @@ const handleCloneRuolo = (role: RoleDto) => {
           rounded
           size="small"
           variant="text"
-          @click="handleCloneRuolo(data)"
+          @click="handleClone(data)"
           v-tooltip="'Clona'"
         >
           <Copy></Copy>
@@ -109,7 +109,7 @@ const handleCloneRuolo = (role: RoleDto) => {
           rounded
           size="small"
           variant="text"
-          @click="handleDeleteRuolo($event, data.id)"
+          @click="handleDelete($event, data.id)"
           v-tooltip="'Elimina'"
         >
           <Trash></Trash>
