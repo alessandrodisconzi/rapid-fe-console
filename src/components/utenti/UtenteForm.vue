@@ -64,6 +64,7 @@ const onFormSubmit = ({ valid, values }: FormSubmitEvent) => {
       id="name"
       name="name"
       label="Nome"
+      required
       autofocus
       :error="$form.name?.error?.message"
     />
@@ -71,24 +72,28 @@ const onFormSubmit = ({ valid, values }: FormSubmitEvent) => {
       id="lastName"
       name="lastName"
       label="Cognome"
+      required
       :error="$form.lastName?.error?.message"
     />
     <c-text-field
       id="username"
       name="username"
       label="Username"
+      required
       :error="$form.username?.error?.message"
     />
     <c-text-field
       id="email"
       name="email"
       label="Email"
+      required
       :error="$form.email?.error?.message"
     />
     <c-select
       id="role"
       name="role"
       label="Ruolo"
+      required
       :options="roles"
       optionLabel="description"
       optionValue="name"

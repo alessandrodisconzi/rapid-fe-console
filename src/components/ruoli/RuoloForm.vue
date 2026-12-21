@@ -135,6 +135,7 @@ const onFormSubmit = ({ valid, values }: FormSubmitEvent) => {
       id="name"
       name="name"
       label="Codice"
+      required
       :prefix="ROLE_PREFIX"
       class="uppercase"
       autocomplete="off"
@@ -146,6 +147,7 @@ const onFormSubmit = ({ valid, values }: FormSubmitEvent) => {
       id="description"
       name="description"
       label="Descrizione"
+      required
       :error="$form.description?.error?.message"
     />
     <div class="flex items-center justify-between mb-2">
@@ -160,7 +162,10 @@ const onFormSubmit = ({ valid, values }: FormSubmitEvent) => {
     <div v-else-if="isPending" class="flex justify-center py-12">
       <ProgressSpinner />
     </div>
-    <div v-else class="flex flex-col gap-6 mb-4 min-h-40 max-h-[calc(90vh-25rem)] overflow-y-auto">
+    <div
+      v-else
+      class="flex flex-col gap-6 mb-4 min-h-40 max-h-[calc(90vh-25rem)] overflow-y-auto"
+    >
       <div
         v-for="(group, i) in groups"
         :key="group.category"

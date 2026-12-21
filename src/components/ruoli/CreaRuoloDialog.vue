@@ -20,7 +20,7 @@ const onSubmit = (values: RuoloFormValues) =>
   });
 </script>
 <template>
-  <RuoliForm
+  <RuoloForm
     :role="role"
     clone
     :loading="isSaving"

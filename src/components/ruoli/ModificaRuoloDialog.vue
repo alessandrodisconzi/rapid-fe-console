@@ -22,7 +22,7 @@ const onSubmit = (values: RuoloFormValues) =>
   );
 </script>
 <template>
-  <RuoliForm
+  <RuoloForm
     :role="role"
     :loading="isSaving"
     @submit="onSubmit"
