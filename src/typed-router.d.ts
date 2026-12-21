@@ -164,6 +164,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/settings/codici-articolo.[id].documenti': RouteRecordInfo<
+      '/settings/codici-articolo.[id].documenti',
+      '/settings/codici-articolo/:id/documenti',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/settings/colonne-tabelle': RouteRecordInfo<
       '/settings/colonne-tabelle',
       '/settings/colonne-tabelle',
@@ -384,6 +391,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | never
+    }
+    'src/pages/settings/codici-articolo.[id].documenti.vue': {
+      routes:
+        | '/settings/codici-articolo.[id].documenti'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
     }
     'src/pages/settings/colonne-tabelle.vue': {
       routes:

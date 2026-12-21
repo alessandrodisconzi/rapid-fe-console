@@ -14,7 +14,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["vue3-toastify"],
+    "types": [],
   },
   "include":  ["src/**/*.ts", "src/**/*.js", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue", "./components.d.ts", "./auto-imports.d.ts"]
 }

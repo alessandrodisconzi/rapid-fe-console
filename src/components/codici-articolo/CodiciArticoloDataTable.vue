@@ -1,6 +1,21 @@
 <script setup lang="ts">
 import type { DataTableSortMeta } from "primevue/datatable";
-import type { CodiceArticoloDto } from "@/services/api-schema";
+import type {
+  CodiceArticoloDto,
+  CodiceArticoloMinimalDto,
+} from "@/services/api-schema";
+import { TipoNota } from "@/services/api-schema";
+import NoteDataTable from "@/components/note/NoteDataTable.vue";
+import {
+  FileEdit,
+  Folder,
+  InfoCircle,
+  PenToSquare,
+  Trash,
+} from "@primeicons/vue";
+import { useConfirm } from "primevue/useconfirm";
+import { useDialog } from "primevue/usedialog";
+import ModificaCodiceArticoloDialog from "./ModificaCodiceArticoloDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────
 const cliente = ref<number | null>(null);
@@ -52,6 +67,98 @@ useInfiniteScroll(
     canLoadMore: () => !!hasNextPage.value,
   },
 );
+
+const router = useRouter();
+const dialog = useDialog();
+const { isAuthorized } = useAuthorization();
+
+const dialogProps = {
+  modal: true,
+  closable: true,
+  style: { width: "60rem" },
+  breakpoints: { "1024px": "95vw" },
+};
+
+const handleEdit = (codiceArticolo: CodiceArticoloMinimalDto) => {
+  dialog.open(ModificaCodiceArticoloDialog, {
+    data: { codiceArticolo },
+    props: {
+      ...dialogProps,
+      header: "Modifica codice articolo",
+      style: { width: "30rem" },
+    },
+  });
+};
+
+const handleDocumenti = (codiceArticolo: CodiceArticoloMinimalDto) => {
+  router.push({
+    name: "/settings/codici-articolo.[id].documenti",
+    params: { id: codiceArticolo.id! },
+  });
+};
+
+const handleNote = (codiceArticolo: CodiceArticoloMinimalDto) => {
+  dialog.open(NoteDataTable, {
+    // `emits` viene passato al componente con v-bind: vale anche per le prop
+    emits: { tipo: TipoNota.COD_ARTICOLO, entityId: codiceArticolo.id },
+    props: { ...dialogProps, header: `Note: ${codiceArticolo.codice}` },
+  });
+};
+
+// ── Eliminazione ────────────────────────────────────────────────────────
+const confirm = useConfirm();
+const { mutate: deleteCodiceArticolo } = useDeleteCodiceArticolo();
+/** Codice di cui si stanno contando gli articoli collegati */
+const checkingId = ref<number>();
+
+const countArticoli = async (codiceArticoloId: number) => {
+  const result = await articoliService.findAll(
+    { codiceArticolo: { id: [codiceArticoloId] } },
+    { size: 1 },
+  );
+  return result.page?.totalElements ?? 0;
+};
+
+// Il backend non gestisce l'eliminazione di un codice con articoli collegati:
+// li conta dopo la conferma e, se ce ne sono, avvisa invece di eliminare
+const deleteIfUnused = async (codiceArticolo: CodiceArticoloMinimalDto) => {
+  checkingId.value = codiceArticolo.id;
+  let articoli: number;
+  try {
+    articoli = await countArticoli(codiceArticolo.id!);
+  } catch {
+    sendMessageError("Impossibile verificare gli articoli collegati");
+    return;
+  } finally {
+    checkingId.value = undefined;
+  }
+
+  if (articoli > 0) {
+    sendMessageWarning(
+      `${codiceArticolo.codice} ha ${articoli === 1 ? "un articolo collegato" : `${articoli} articoli collegati`} e non può essere eliminato`,
+    );
+    return;
+  }
+
+  deleteCodiceArticolo(codiceArticolo.id!, {
+    onSuccess: () => sendMessageSuccess("Codice articolo eliminato"),
+  });
+};
+
+const handleDelete = (
+  event: Event,
+  codiceArticolo: CodiceArticoloMinimalDto,
+) => {
+  confirm.require({
+    target: event.currentTarget as HTMLElement,
+    message: `Eliminare il codice articolo ${codiceArticolo.codice}?`,
+    icon: InfoCircle,
+    rejectProps: { label: "Annulla", severity: "secondary", outlined: true },
+    acceptProps: { label: "Elimina", severity: "danger" },
+    defaultFocus: "reject",
+    accept: () => deleteIfUnused(codiceArticolo),
+  });
+};
 </script>
 <template>
   <DataTable
@@ -105,6 +212,56 @@ useInfiniteScroll(
         />
       </template>
     </Column>
+    <Column>
+      <template #body="{ data }">
+        <Button
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          @click="handleEdit(data)"
+          v-tooltip="'Modifica'"
+        >
+          <PenToSquare></PenToSquare>
+        </Button>
+        <Button
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          @click="handleDocumenti(data)"
+          v-tooltip="'Documenti'"
+        >
+          <Folder></Folder>
+        </Button>
+        <Button
+          v-if="isAuthorized(Permessi.NOTA.READ)"
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          @click="handleNote(data)"
+          v-tooltip="'Note'"
+        >
+          <FileEdit></FileEdit>
+        </Button>
+        <Button
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          :loading="checkingId === data.id"
+          @click="handleDelete($event, data)"
+          v-tooltip="'Elimina'"
+        >
+          <Trash></Trash>
+        </Button>
+      </template>
+    </Column>
     <template #footer>
       <div class="text-sm text-muted-color">
         <span v-if="isFetchingNextPage">Caricamento…</span>
@@ -115,4 +272,5 @@ useInfiniteScroll(
       </div>
     </template>
   </DataTable>
+  <ConfirmPopup />
 </template>
