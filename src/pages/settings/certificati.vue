@@ -8,10 +8,12 @@ import { Plus } from "@primeicons/vue";
       <template #title>
         <div class="flex justify-between">
           <div>Certificati</div>
-          <Button>
-            <Plus />
-            Nuovo certificato
-          </Button>
+          <RouterLink to="/settings/certificati/crea" custom v-slot="{ navigate }">
+            <Button @click="navigate">
+              <Plus />
+              Nuovo certificato
+            </Button>
+          </RouterLink>
         </div>
       </template>
       <template #content>

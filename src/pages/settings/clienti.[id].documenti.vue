@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft } from "@primeicons/vue";
+import DocumentiViewer from "@/components/documenti/DocumentiViewer.vue";
+import { DocumentEntity } from "@/services/api-schema";
 
 // Il punto nel nome del file evita che la pagina venga annidata in clienti.vue
 const route = useRoute("/settings/clienti.[id].documenti");
@@ -34,8 +36,7 @@ const { data: cliente } = useCliente(clienteId);
         </div>
       </template>
       <template #content>
-        <!-- TODO: elenco e caricamento con useDocumentiByEntity(DocumentEntity.CLIENTE, clienteId) -->
-        <Message severity="info">Pagina in sviluppo</Message>
+        <DocumentiViewer :entity="DocumentEntity.CLIENTE" :entityId="clienteId" />
       </template>
     </Card>
   </div>

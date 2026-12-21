@@ -40,8 +40,10 @@ export const useCodiceArticoloByCodice = (codice: Reactive<string>) =>
 export const useCodiciArticoloByFilter = (
   filter: Reactive<CodiceArticoloDto>,
   page: Reactive<PageParams> = {},
+  enabled: Reactive<boolean> = true,
 ) =>
   useQuery({
+    enabled,
     queryKey: computed(() =>
       keys.codiciArticolo.scope("filter", {
         filter: toValue(filter),

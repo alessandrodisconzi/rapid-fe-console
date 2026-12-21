@@ -693,6 +693,7 @@
     "useTableTransform": true,
     "useTemplate": true,
     "useTemplateByCodice": true,
+    "useTemplatePreview": true,
     "useTemplateRef": true,
     "useTemplateRefsList": true,
     "useTemplates": true,

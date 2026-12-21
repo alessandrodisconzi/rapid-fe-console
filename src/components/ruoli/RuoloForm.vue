@@ -131,28 +131,17 @@ const onFormSubmit = ({ valid, values }: FormSubmitEvent) => {
     @submit="onFormSubmit"
     class="flex flex-col w-full"
   >
-    <div class="flex flex-col gap-2 mb-4">
-      <Label for="name" class="font-semibold">Codice</Label>
-      <InputGroup>
-        <InputGroupAddon>{{ ROLE_PREFIX }}</InputGroupAddon>
-        <InputText
-          id="name"
-          name="name"
-          class="uppercase"
-          autocomplete="off"
-          autofocus
-          :disabled="isCodeLocked"
-          fluid
-        />
-      </InputGroup>
-      <Message
-        v-if="$form.name?.invalid"
-        severity="error"
-        size="small"
-        variant="simple"
-        >{{ $form.name.error?.message }}</Message
-      >
-    </div>
+    <c-text-field
+      id="name"
+      name="name"
+      label="Codice"
+      :prefix="ROLE_PREFIX"
+      class="uppercase"
+      autocomplete="off"
+      autofocus
+      :disabled="isCodeLocked"
+      :error="$form.name?.error?.message"
+    />
     <c-text-field
       id="description"
       name="description"

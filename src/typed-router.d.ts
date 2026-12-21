@@ -108,6 +108,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/settings/certificati.[id].modifica': RouteRecordInfo<
+      '/settings/certificati.[id].modifica',
+      '/settings/certificati/:id/modifica',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/settings/certificati.crea': RouteRecordInfo<
+      '/settings/certificati.crea',
+      '/settings/certificati/crea',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/settings/checklists': RouteRecordInfo<
       '/settings/checklists',
       '/settings/checklists',
@@ -288,6 +302,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/settings/certificati.vue': {
       routes:
         | '/settings/certificati'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/settings/certificati.[id].modifica.vue': {
+      routes:
+        | '/settings/certificati.[id].modifica'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/settings/certificati.crea.vue': {
+      routes:
+        | '/settings/certificati.crea'
       views:
         | never
       pathParamNames:

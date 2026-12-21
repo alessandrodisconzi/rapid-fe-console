@@ -85,25 +85,16 @@ const onFormSubmit = ({ valid, values }: FormSubmitEvent) => {
       label="Email"
       :error="$form.email?.error?.message"
     />
-    <div class="flex flex-col gap-2 mb-4">
-      <Label for="role" class="font-semibold">Ruolo</Label>
-      <Select
-        labelId="role"
-        name="role"
-        :options="roles"
-        optionLabel="description"
-        optionValue="name"
-        :loading="isLoadingRoles"
-        fluid
-      />
-      <Message
-        v-if="$form.role?.invalid"
-        severity="error"
-        size="small"
-        variant="simple"
-        >{{ $form.role.error?.message }}</Message
-      >
-    </div>
+    <c-select
+      id="role"
+      name="role"
+      label="Ruolo"
+      :options="roles"
+      optionLabel="description"
+      optionValue="name"
+      :loading="isLoadingRoles"
+      :error="$form.role?.error?.message"
+    />
     <div class="flex justify-end gap-2">
       <Button severity="secondary" @click="emit('dismiss')">Annulla</Button>
       <Button

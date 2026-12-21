@@ -638,6 +638,7 @@ declare global {
   const useTableTransform: typeof import('./src/composable/useTableTransform').useTableTransform
   const useTemplate: typeof import('./src/queries/templates.queries').useTemplate
   const useTemplateByCodice: typeof import('./src/queries/templates.queries').useTemplateByCodice
+  const useTemplatePreview: typeof import('./src/composable/useTemplatePreview').useTemplatePreview
   const useTemplateRef: typeof import('vue').useTemplateRef
   const useTemplateRefsList: typeof import('@vueuse/core').useTemplateRefsList
   const useTemplateStore: typeof import("./src/utility/stores/templates").useTemplateStore
@@ -1321,6 +1322,7 @@ declare module 'vue' {
     readonly useTableTransform: UnwrapRef<typeof import('./src/composable/useTableTransform')['useTableTransform']>
     readonly useTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['useTemplate']>
     readonly useTemplateByCodice: UnwrapRef<typeof import('./src/queries/templates.queries')['useTemplateByCodice']>
+    readonly useTemplatePreview: UnwrapRef<typeof import('./src/composable/useTemplatePreview')['useTemplatePreview']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
     readonly useTemplateRefsList: UnwrapRef<typeof import('@vueuse/core')['useTemplateRefsList']>
     readonly useTemplates: UnwrapRef<typeof import('./src/queries/templates.queries')['useTemplates']>
