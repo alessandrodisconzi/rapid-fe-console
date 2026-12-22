@@ -565,6 +565,7 @@ declare global {
   const usePerformanceObserver: typeof import('@vueuse/core').usePerformanceObserver
   const usePermessi: typeof import('./src/queries/permissions.queries').usePermessi
   const usePermessii: typeof import('./src/queries/permissions.queries').usePermessii
+  const usePermesso: typeof import('./src/queries/permissions.queries').usePermesso
   const usePermission: typeof import('@vueuse/core').usePermission
   const usePermissions: typeof import('./src/queries/permissions.queries').usePermissions
   const usePermissionsStore: typeof import("./src/utility/stores/permissions").usePermissionsStore
@@ -1114,10 +1115,10 @@ declare module 'vue' {
     readonly useCreateNc: UnwrapRef<typeof import('./src/queries/non-conformita.queries')['useCreateNc']>
     readonly useCreateNota: UnwrapRef<typeof import('./src/queries/note.queries')['useCreateNota']>
     readonly useCreateOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useCreateOrdine']>
+    readonly useCreatePermission: UnwrapRef<typeof import('./src/queries/permissions.queries')['useCreatePermission']>
     readonly useCreateRole: UnwrapRef<typeof import('./src/queries/roles.queries')['useCreateRole']>
     readonly useCreateTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['useCreateTemplate']>
     readonly useCreateTemplateDocumento: UnwrapRef<typeof import('./src/queries/templates.queries')['useCreateTemplateDocumento']>
-    readonly useCreateusePermessi: UnwrapRef<typeof import('./src/queries/permissions.queries')['useCreateusePermessi']>
     readonly useCssModule: UnwrapRef<typeof import('vue')['useCssModule']>
     readonly useCssSupports: UnwrapRef<typeof import('@vueuse/core')['useCssSupports']>
     readonly useCssVar: UnwrapRef<typeof import('@vueuse/core')['useCssVar']>
@@ -1144,11 +1145,11 @@ declare module 'vue' {
     readonly useDeleteNc: UnwrapRef<typeof import('./src/queries/non-conformita.queries')['useDeleteNc']>
     readonly useDeleteNota: UnwrapRef<typeof import('./src/queries/note.queries')['useDeleteNota']>
     readonly useDeleteOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useDeleteOrdine']>
+    readonly useDeletePermission: UnwrapRef<typeof import('./src/queries/permissions.queries')['useDeletePermission']>
     readonly useDeleteRole: UnwrapRef<typeof import('./src/queries/roles.queries')['useDeleteRole']>
     readonly useDeleteTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['useDeleteTemplate']>
     readonly useDeleteTemplateDocumento: UnwrapRef<typeof import('./src/queries/templates.queries')['useDeleteTemplateDocumento']>
     readonly useDeleteUser: UnwrapRef<typeof import('./src/queries/users.queries')['useDeleteUser']>
-    readonly useDeleteusePermessi: UnwrapRef<typeof import('./src/queries/permissions.queries')['useDeleteusePermessi']>
     readonly useDestinazione: UnwrapRef<typeof import('./src/queries/destinazioni.queries')['useDestinazione']>
     readonly useDestinazioniByCliente: UnwrapRef<typeof import('./src/queries/destinazioni.queries')['useDestinazioniByCliente']>
     readonly useDeviceMotion: UnwrapRef<typeof import('@vueuse/core')['useDeviceMotion']>
@@ -1255,7 +1256,7 @@ declare module 'vue' {
     readonly usePatchUser: UnwrapRef<typeof import('./src/queries/users.queries')['usePatchUser']>
     readonly usePerformanceObserver: UnwrapRef<typeof import('@vueuse/core')['usePerformanceObserver']>
     readonly usePermessi: UnwrapRef<typeof import('./src/queries/permissions.queries')['usePermessi']>
-    readonly usePermessii: UnwrapRef<typeof import('./src/queries/permissions.queries')['usePermessii']>
+    readonly usePermesso: UnwrapRef<typeof import('./src/queries/permissions.queries')['usePermesso']>
     readonly usePermission: UnwrapRef<typeof import('@vueuse/core')['usePermission']>
     readonly usePianificazioneGantt: UnwrapRef<typeof import('./src/composable/usePianificazioneGantt')['usePianificazioneGantt']>
     readonly usePointer: UnwrapRef<typeof import('@vueuse/core')['usePointer']>
@@ -1364,11 +1365,11 @@ declare module 'vue' {
     readonly useUpdateNc: UnwrapRef<typeof import('./src/queries/non-conformita.queries')['useUpdateNc']>
     readonly useUpdateNota: UnwrapRef<typeof import('./src/queries/note.queries')['useUpdateNota']>
     readonly useUpdateOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useUpdateOrdine']>
+    readonly useUpdatePermission: UnwrapRef<typeof import('./src/queries/permissions.queries')['useUpdatePermission']>
     readonly useUpdateRole: UnwrapRef<typeof import('./src/queries/roles.queries')['useUpdateRole']>
     readonly useUpdateStandardPianificazione: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useUpdateStandardPianificazione']>
     readonly useUpdateTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['useUpdateTemplate']>
     readonly useUpdateUser: UnwrapRef<typeof import('./src/queries/users.queries')['useUpdateUser']>
-    readonly useUpdateusePermessi: UnwrapRef<typeof import('./src/queries/permissions.queries')['useUpdateusePermessi']>
     readonly useUploadDocumenti: UnwrapRef<typeof import('./src/queries/documenti.queries')['useUploadDocumenti']>
     readonly useUploadDocumento: UnwrapRef<typeof import('./src/queries/documenti.queries')['useUploadDocumento']>
     readonly useUrlSearchParams: UnwrapRef<typeof import('@vueuse/core')['useUrlSearchParams']>

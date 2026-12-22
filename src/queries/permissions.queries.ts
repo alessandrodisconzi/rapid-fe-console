@@ -11,7 +11,7 @@ export const usePermessi = () =>
     queryFn: ({ signal }) => permissionsService.findAll(signal),
   });
 
-export const usePermessii = (id: Reactive<number | undefined>) =>
+export const usePermesso = (id: Reactive<number | undefined>) =>
   useQuery({
     queryKey: computed(() => keys.permissions.scope("detail", toValue(id))),
     queryFn: ({ signal }) =>
@@ -25,14 +25,14 @@ const invalidate = [
   keys.users.all,
 ] as const;
 
-export const useCreateusePermessi = () =>
+export const useCreatePermission = () =>
   useApiMutation(
     permissionsService.create,
     "Errore nella creazione del permesso",
     [keys.permissions.all],
   );
 
-export const useUpdateusePermessi = () =>
+export const useUpdatePermission = () =>
   useApiMutation(
     (v: { id: number; body: PermissionDto }) =>
       permissionsService.update(v.id, v.body),
@@ -40,7 +40,7 @@ export const useUpdateusePermessi = () =>
     invalidate,
   );
 
-export const useDeleteusePermessi = () =>
+export const useDeletePermission = () =>
   useApiMutation(
     permissionsService.remove,
     "Errore nella cancellazione del permesso",
