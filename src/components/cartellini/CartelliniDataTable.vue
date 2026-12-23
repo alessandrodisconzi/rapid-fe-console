@@ -199,7 +199,7 @@ const confirmDelete = (event: Event, cartellino: CartellinoDto) => {
       <template #body>
         <Button
           iconOnly
-          severity="danger"
+          severity="secondary"
           rounded
           size="small"
           variant="text"
