@@ -163,6 +163,32 @@ export interface DraftPaths {
     patch?: never;
     trace?: never;
   };
+  /** Cancellazione di una configurazione delle colonne (non ancora sviluppata). */
+  "/api/v1/table-headers/{id}": {
+    parameters: { query?: never; header?: never; path?: never; cookie?: never };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: { id: number };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        200: {
+          headers: { [name: string]: unknown };
+          content?: never;
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   /**
    * Endpoint GIÀ esistente in api-schema.ts: qui si dichiara solo il metodo che
    * cambia (risposta con i campi in più); `ApiPaths` unisce le due voci.

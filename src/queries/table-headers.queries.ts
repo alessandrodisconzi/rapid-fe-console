@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/vue-query";
 import type { TableHeaderInputDto } from "@/services/api-schema";
 import { tableHeadersService } from "@/services/_generated/table-headers.service";
+import { tableHeadersServiceDraft } from "@/services/_draft/table-headers.service.draft";
 import { keys } from "./keys";
 import { useApiMutation } from "./_shared";
 
@@ -65,5 +66,13 @@ export const useSaveTableHeader = () =>
   useApiMutation(
     (body: TableHeaderInputDto) => tableHeadersService.create(body),
     "Errore nel salvataggio delle colonne",
+    [[]],
+  );
+
+/** Endpoint in bozza (api-schema.draft.ts): finché il backend non lo rilascia la chiamata fallisce. */
+export const useDeleteTableHeader = () =>
+  useApiMutation(
+    tableHeadersServiceDraft.remove,
+    "Errore nella cancellazione della configurazione",
     [[]],
   );

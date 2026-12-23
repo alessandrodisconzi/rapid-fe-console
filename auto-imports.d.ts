@@ -288,6 +288,7 @@ declare global {
   const syncRefs: typeof import('@vueuse/core').syncRefs
   const systemService: typeof import("./src/services/system.service").systemService
   const tableHeadersService: typeof import('./src/services/_generated/table-headers.service').tableHeadersService
+  const tableHeadersServiceDraft: typeof import('./src/services/_draft/table-headers.service.draft').tableHeadersServiceDraft
   const templateRef: (typeof import("@vueuse/core"))["templateRef"]
   const templatesDocumentiService: typeof import('./src/services/_generated/templates-documenti.service').templatesDocumentiService
   const templatesService: typeof import('./src/services/_generated/templates.service').templatesService
@@ -450,6 +451,7 @@ declare global {
   const useDeleteOrdine: typeof import('./src/queries/ordini.queries').useDeleteOrdine
   const useDeletePermission: typeof import('./src/queries/permissions.queries').useDeletePermission
   const useDeleteRole: typeof import('./src/queries/roles.queries').useDeleteRole
+  const useDeleteTableHeader: typeof import('./src/queries/table-headers.queries').useDeleteTableHeader
   const useDeleteTemplate: typeof import('./src/queries/templates.queries').useDeleteTemplate
   const useDeleteTemplateDocumento: typeof import('./src/queries/templates.queries').useDeleteTemplateDocumento
   const useDeleteUser: typeof import('./src/queries/users.queries').useDeleteUser
@@ -1013,6 +1015,7 @@ declare module 'vue' {
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>
     readonly tableHeadersService: UnwrapRef<typeof import('./src/services/_generated/table-headers.service')['tableHeadersService']>
+    readonly tableHeadersServiceDraft: UnwrapRef<typeof import('./src/services/_draft/table-headers.service.draft')['tableHeadersServiceDraft']>
     readonly templatesDocumentiService: UnwrapRef<typeof import('./src/services/_generated/templates-documenti.service')['templatesDocumentiService']>
     readonly templatesService: UnwrapRef<typeof import('./src/services/_generated/templates.service')['templatesService']>
     readonly throttledRef: UnwrapRef<typeof import('@vueuse/core')['throttledRef']>
@@ -1160,6 +1163,7 @@ declare module 'vue' {
     readonly useDeleteOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useDeleteOrdine']>
     readonly useDeletePermission: UnwrapRef<typeof import('./src/queries/permissions.queries')['useDeletePermission']>
     readonly useDeleteRole: UnwrapRef<typeof import('./src/queries/roles.queries')['useDeleteRole']>
+    readonly useDeleteTableHeader: UnwrapRef<typeof import('./src/queries/table-headers.queries')['useDeleteTableHeader']>
     readonly useDeleteTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['useDeleteTemplate']>
     readonly useDeleteTemplateDocumento: UnwrapRef<typeof import('./src/queries/templates.queries')['useDeleteTemplateDocumento']>
     readonly useDeleteUser: UnwrapRef<typeof import('./src/queries/users.queries')['useDeleteUser']>
