@@ -13,8 +13,7 @@ import {
   PenToSquare,
   Trash,
 } from "@primeicons/vue";
-import { useConfirm } from "primevue/useconfirm";
-import { useDialog } from "primevue/usedialog";
+
 import ModificaCodiceArticoloDialog from "./ModificaCodiceArticoloDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────

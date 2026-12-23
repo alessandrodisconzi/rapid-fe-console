@@ -7,8 +7,7 @@ import {
   Search,
   ThLarge,
 } from "@primeicons/vue";
-import { useConfirm } from "primevue/useconfirm";
-import { useDialog } from "primevue/usedialog";
+
 import type { DocumentEntity } from "@/services/api-schema";
 import CaricaDocumentiDialog, {
   type CaricaDocumentiData,

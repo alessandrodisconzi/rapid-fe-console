@@ -10,8 +10,7 @@ import {
   Truck,
 } from "@primeicons/vue";
 import type { DataTableSortMeta } from "primevue/datatable";
-import { useConfirm } from "primevue/useconfirm";
-import { useDialog } from "primevue/usedialog";
+
 import AssociaUtentiDialog from "./AssociaUtentiDialog.vue";
 import ModificaClienteDialog from "./ModificaClienteDialog.vue";
 

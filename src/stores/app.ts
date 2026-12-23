@@ -172,7 +172,6 @@ export const useAppStore = defineStore(
     //   useClientiStore().$reset();
     //   useCodiciArticoloStore().$reset();
     //   useDestinazioniStore().$reset();
-    //   useDialogsStore().$reset();
     //   useDocumentiStore().$reset();
     //   useTemplateStore().$reset();
     //   useOrdiniStore().$reset();

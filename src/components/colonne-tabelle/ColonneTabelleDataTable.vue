@@ -2,8 +2,7 @@
 import type { TableHeaderDto } from "@/services/api-schema";
 import { InfoCircle, PenToSquare, Trash } from "@primeicons/vue";
 import type { DataTableSortMeta } from "primevue/datatable";
-import { useConfirm } from "primevue/useconfirm";
-import { useDialog } from "primevue/usedialog";
+
 import { parseCustomization } from "./colonne-tabelle";
 import ModificaColonneTabellaDialog from "./ModificaColonneTabellaDialog.vue";
 

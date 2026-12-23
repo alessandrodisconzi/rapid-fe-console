@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import RuoliDialog from "@/components/ruoli/CreaRuoloDialog.vue";
 import { Plus } from "@primeicons/vue";
-import { useDialog } from "primevue/usedialog";
 
 const dialog = useDialog();
 

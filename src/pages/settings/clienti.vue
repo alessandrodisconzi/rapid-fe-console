@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CreaClienteDialog from "@/components/clienti/CreaClienteDialog.vue";
 import { Plus } from "@primeicons/vue";
-import { useDialog } from "primevue/usedialog";
 
 const dialog = useDialog();
 

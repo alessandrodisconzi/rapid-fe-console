@@ -8,8 +8,7 @@ import {
   Search,
 } from "@primeicons/vue";
 import type { DataTableSortMeta } from "primevue/datatable";
-import { useConfirm } from "primevue/useconfirm";
-import { useDialog } from "primevue/usedialog";
+
 import type { UserDto } from "@/services/api-schema";
 import AssociaClientiDialog from "./AssociaClientiDialog.vue";
 import CambiaPasswordDialog from "./CambiaPasswordDialog.vue";

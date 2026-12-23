@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Copy, InfoCircle, PenToSquare, Trash } from "@primeicons/vue";
 import type { DataTableSortMeta } from "primevue/datatable";
-import { useConfirm } from "primevue/useconfirm";
-import { useDialog } from "primevue/usedialog";
+
 import type { RoleDto } from "@/services/api-schema";
 import CreaRuoloDialog from "./CreaRuoloDialog.vue";
 import ModificaRuoloDialog from "./ModificaRuoloDialog.vue";

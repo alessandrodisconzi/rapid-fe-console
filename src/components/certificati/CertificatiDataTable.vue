@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { InfoCircle, Link, PenToSquare, Trash } from "@primeicons/vue";
 import type { DataTableSortMeta } from "primevue/datatable";
-import { useConfirm } from "primevue/useconfirm";
-import { useDialog } from "primevue/usedialog";
+
 import {
   TemplateCategoria,
   type TemplateDocumentoDto,

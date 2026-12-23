@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { InfoCircle, PenToSquare, Plus, Trash } from "@primeicons/vue";
-import { useConfirm } from "primevue/useconfirm";
+
 import type { NotaDto, TipoNota } from "@/services/api-schema";
 import { type NotaFormValues } from "./NotaForm.vue";
 
@@ -14,7 +14,11 @@ const props = defineProps<{
   entityId: number;
 }>();
 
-const { data: note, isPending, isError } = useNote(
+const {
+  data: note,
+  isPending,
+  isError,
+} = useNote(
   () => props.tipo,
   () => props.entityId,
 );

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CreaColonneTabellaDialog from "@/components/colonne-tabelle/CreaColonneTabellaDialog.vue";
 import { Plus } from "@primeicons/vue";
-import { useDialog } from "primevue/usedialog";
 
 const dialog = useDialog();
 

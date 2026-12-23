@@ -6,7 +6,6 @@ import { ChevronDown, CloudUpload } from "@primeicons/vue";
 
 import { isMenuGroup, type MenuItem } from "@/stores/app";
 import CaricaOrdiniDialog from "@/components/ordini/CaricaOrdiniDialog.vue";
-import { useDialog } from "primevue/usedialog";
 
 const { current, toggle } = useThemePreset();
 const isDark = computed(() => current.value !== "default");

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { InfoCircle, PenToSquare, Plus, Trash } from "@primeicons/vue";
-import { useConfirm } from "primevue/useconfirm";
+
 import type { DestinazioneDto } from "@/services/api-schema";
 import { type DestinazioneFormValues } from "./DestinazioneForm.vue";
 

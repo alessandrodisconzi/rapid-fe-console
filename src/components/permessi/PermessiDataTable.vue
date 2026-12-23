@@ -2,8 +2,7 @@
 import type { PermissionDto } from "@/services/api-schema";
 import { InfoCircle, PenToSquare, Trash } from "@primeicons/vue";
 import type { DataTableSortMeta } from "primevue/datatable";
-import { useConfirm } from "primevue/useconfirm";
-import { useDialog } from "primevue/usedialog";
+
 import ModificaPermessoDialog from "./ModificaPermessoDialog.vue";
 
 const { data: result, isPending } = usePermessi();

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CreaPermessoDialog from "@/components/permessi/CreaPermessoDialog.vue";
 import { Plus } from "@primeicons/vue";
-import { useDialog } from "primevue/usedialog";
 
 const dialog = useDialog();
 

@@ -2,7 +2,6 @@
 import { FilterSlash, InfoCircle, Trash } from "@primeicons/vue";
 import { capitalize } from "lodash-es";
 import type { DataTableSortMeta } from "primevue/datatable";
-import { useConfirm } from "primevue/useconfirm";
 
 const emptyFilters = () => ({
   //   articolo: null as ArticoloDto | null,

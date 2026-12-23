@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CausaliNcDialog from "@/components/non-conformita/CausaliNcDialog.vue";
 import { Cog, Plus } from "@primeicons/vue";
-import { useDialog } from "primevue/usedialog";
 
 const dialog = useDialog();
 

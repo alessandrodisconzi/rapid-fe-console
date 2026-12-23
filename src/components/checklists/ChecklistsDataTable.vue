@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Copy, InfoCircle, PenToSquare, Trash } from "@primeicons/vue";
 import type { DataTableSortMeta } from "primevue/datatable";
-import { useConfirm } from "primevue/useconfirm";
 
 const router = useRouter();
 
