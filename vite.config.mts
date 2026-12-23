@@ -57,6 +57,10 @@ export default defineConfig(({ command, mode }) => {
           "pinia",
           { "@vueuse/core": ["useDateFormat", "useFullscreen", "useStorage", "useWebSocket", "useIntervalFn"] },
           { "@/plugins/dayjs": [["default", "dayjs"]] },
+          // Composable PrimeVue (dialog dinamiche, conferme, toast)
+          { "primevue/usedialog": ["useDialog"] },
+          { "primevue/useconfirm": ["useConfirm"] },
+          { "primevue/usetoast": ["useToast"] },
         ],
         dirs: ["./src/layout/**", "./src/stores", "./src/services/**", "./src/utility", "./src/composable/**", "./src/themes", "./src/types", "./src/queries"], // Percorso dove sono definiti i tuoi store
         // Automatically generate types

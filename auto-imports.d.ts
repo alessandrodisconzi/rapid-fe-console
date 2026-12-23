@@ -395,6 +395,7 @@ declare global {
   const useCodiciArticoloStore: typeof import("./src/utility/stores/codici-articolo").useCodiciArticoloStore
   const useColorMode: typeof import('@vueuse/core').useColorMode
   const useConfigurazionePianificazione: typeof import('./src/queries/pianificazione.queries').useConfigurazionePianificazione
+  const useConfirm: typeof import('primevue/useconfirm').useConfirm
   const useConfirmDialog: typeof import('@vueuse/core').useConfirmDialog
   const useCountdown: typeof import('@vueuse/core').useCountdown
   const useCounter: typeof import('@vueuse/core').useCounter
@@ -455,7 +456,7 @@ declare global {
   const useDeviceOrientation: typeof import('@vueuse/core').useDeviceOrientation
   const useDevicePixelRatio: typeof import('@vueuse/core').useDevicePixelRatio
   const useDevicesList: typeof import('@vueuse/core').useDevicesList
-  const useDialog: typeof import('./src/composable/useDialog').useDialog
+  const useDialog: typeof import('primevue/usedialog').useDialog
   const useDialogsStore: typeof import('./src/stores/dialogs').useDialogsStore
   const useDictionaryStore: typeof import("./src/utility/stores/dictionary").useDictionaryStore
   const useDisplayMedia: typeof import('@vueuse/core').useDisplayMedia
@@ -668,6 +669,7 @@ declare global {
   const useTitle: typeof import('@vueuse/core').useTitle
   const useToNumber: typeof import('@vueuse/core').useToNumber
   const useToString: typeof import('@vueuse/core').useToString
+  const useToast: typeof import('primevue/usetoast').useToast
   const useToggle: typeof import('@vueuse/core').useToggle
   const useTransition: typeof import('@vueuse/core').useTransition
   const useUltimiLavorati: typeof import('./src/queries/articoli.queries').useUltimiLavorati
@@ -1100,6 +1102,7 @@ declare module 'vue' {
     readonly useCodiciArticoloSearchInfinite: UnwrapRef<typeof import('./src/queries/codici-articolo.queries')['useCodiciArticoloSearchInfinite']>
     readonly useColorMode: UnwrapRef<typeof import('@vueuse/core')['useColorMode']>
     readonly useConfigurazionePianificazione: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useConfigurazionePianificazione']>
+    readonly useConfirm: UnwrapRef<typeof import('primevue/useconfirm')['useConfirm']>
     readonly useConfirmDialog: UnwrapRef<typeof import('@vueuse/core')['useConfirmDialog']>
     readonly useCountdown: UnwrapRef<typeof import('@vueuse/core')['useCountdown']>
     readonly useCounter: UnwrapRef<typeof import('@vueuse/core')['useCounter']>
@@ -1156,6 +1159,7 @@ declare module 'vue' {
     readonly useDeviceOrientation: UnwrapRef<typeof import('@vueuse/core')['useDeviceOrientation']>
     readonly useDevicePixelRatio: UnwrapRef<typeof import('@vueuse/core')['useDevicePixelRatio']>
     readonly useDevicesList: UnwrapRef<typeof import('@vueuse/core')['useDevicesList']>
+    readonly useDialog: UnwrapRef<typeof import('primevue/usedialog')['useDialog']>
     readonly useDisplayMedia: UnwrapRef<typeof import('@vueuse/core')['useDisplayMedia']>
     readonly useDocumentVisibility: UnwrapRef<typeof import('@vueuse/core')['useDocumentVisibility']>
     readonly useDocumenti: UnwrapRef<typeof import('./src/queries/documenti.queries')['useDocumenti']>
@@ -1349,6 +1353,7 @@ declare module 'vue' {
     readonly useTitle: UnwrapRef<typeof import('@vueuse/core')['useTitle']>
     readonly useToNumber: UnwrapRef<typeof import('@vueuse/core')['useToNumber']>
     readonly useToString: UnwrapRef<typeof import('@vueuse/core')['useToString']>
+    readonly useToast: UnwrapRef<typeof import('primevue/usetoast')['useToast']>
     readonly useToggle: UnwrapRef<typeof import('@vueuse/core')['useToggle']>
     readonly useTransition: UnwrapRef<typeof import('@vueuse/core')['useTransition']>
     readonly useUltimiLavorati: UnwrapRef<typeof import('./src/queries/articoli.queries')['useUltimiLavorati']>

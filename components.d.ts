@@ -11,7 +11,6 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    _probe: typeof import('./src/components/ui/text-field/_probe.vue')['default']
     ArticoliDataTable: typeof import('./src/components/articoli/ArticoliDataTable.vue')['default']
     AssociaClientiDialog: typeof import('./src/components/utenti/AssociaClientiDialog.vue')['default']
     AssociaTemplateDialog: typeof import('./src/components/certificati/AssociaTemplateDialog.vue')['default']
@@ -83,7 +82,6 @@ declare module 'vue' {
     NotificaItem: typeof import('./src/components/notifiche/NotificaItem.vue')['default']
     NotificheButton: typeof import('./src/components/notifiche/NotificheButton.vue')['default']
     NotificheCard: typeof import('./src/components/notifiche/NotificheCard.vue')['default']
-    NuovoUtenteForm: typeof import('./src/components/utenti/UtenteForm.vue')['default']
     OrdiniDataTable: typeof import('./src/components/ordini/OrdiniDataTable.vue')['default']
     OverlayBadge: typeof import('primevue/overlaybadge')['default']
     ParetoChart: typeof import('./src/components/ui/charts/ParetoChart.vue')['default']
@@ -96,8 +94,6 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     RuoliDataTable: typeof import('./src/components/ruoli/RuoliDataTable.vue')['default']
-    RuoliDialog: typeof import('./src/components/ruoli/RuoliDialog.vue')['default']
-    RuoliForm: typeof import('./src/components/ruoli/RuoliForm.vue')['default']
     RuoloForm: typeof import('./src/components/ruoli/RuoloForm.vue')['default']
     Select: typeof import('primevue/select')['default']
     SelectButton: typeof import('primevue/selectbutton')['default']
@@ -127,7 +123,6 @@ declare module 'vue' {
     Textarea: typeof import('primevue/textarea')['default']
     ToggleSwitch: typeof import('primevue/toggleswitch')['default']
     TruncatedCell: typeof import('./src/components/ui/TruncatedCell.vue')['default']
-    UtenteDialog: typeof import('./src/components/utenti/NuovoUtenteDialog.vue')['default']
     UtenteForm: typeof import('./src/components/utenti/UtenteForm.vue')['default']
     UtentiDataTable: typeof import('./src/components/utenti/UtentiDataTable.vue')['default']
     WorkInProgress: typeof import('./src/components/users/WorkInProgress.vue')['default']
