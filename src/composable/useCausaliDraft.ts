@@ -5,8 +5,7 @@ export interface CausaleDraft {
   key: string;
   id?: number;
   descrizione: string;
-  attiva?: boolean;
-  deleted?: boolean;
+  attiva: boolean;
 }
 
 let seq = 0;
@@ -14,25 +13,26 @@ const toDraft = (c: CausaleNonConformitaDto): CausaleDraft => ({
   key: `e-${c.id}`,
   id: c.id,
   descrizione: c.descrizione || "",
-  attiva: c.attiva,
+  attiva: c.attiva ?? true,
 });
 
 export function useCausaliDraft(source: Ref<CausaleNonConformitaDto[]>) {
   const drafts = ref<CausaleDraft[]>([]);
-  const originals = computed(
-    () => new Map(source.value.map((c) => [c.id, c.descrizione])),
-  );
+  const originals = computed(() => new Map(source.value.map((c) => [c.id, c])));
 
   const reset = () => {
     drafts.value = source.value.map(toDraft);
   };
   watch(source, reset, { immediate: true });
 
-  const visible = computed(() => drafts.value.filter((d) => !d.deleted));
   const findDraft = (key: string) => drafts.value.find((d) => d.key === key);
 
   const add = (descrizione: string) => {
-    drafts.value.push({ key: `n-${++seq}`, descrizione: descrizione.trim() });
+    drafts.value.push({
+      key: `n-${++seq}`,
+      descrizione: descrizione.trim(),
+      attiva: true,
+    });
   };
 
   const update = (key: string, descrizione: string) => {
@@ -40,36 +40,30 @@ export function useCausaliDraft(source: Ref<CausaleNonConformitaDto[]>) {
     if (draft) draft.descrizione = descrizione.trim();
   };
 
-  const remove = (key: string) => {
+  const toggle = (key: string) => {
     const draft = findDraft(key);
-    if (!draft) return;
-    if (draft.id === undefined)
-      drafts.value = drafts.value.filter((d) => d.key !== key);
-    else draft.deleted = true;
+    if (draft) draft.attiva = !draft.attiva;
   };
 
   const changes = computed(() => ({
-    created: drafts.value.filter((d) => d.id === undefined && !d.deleted),
-    updated: drafts.value.filter(
-      (d) =>
-        d.id !== undefined &&
-        !d.deleted &&
-        d.descrizione !== originals.value.get(d.id),
-    ),
-    deleted: drafts.value.filter((d) => d.id !== undefined && d.deleted),
+    created: drafts.value.filter((d) => d.id === undefined),
+    updated: drafts.value.filter((d) => {
+      if (d.id === undefined) return false;
+      const o = originals.value.get(d.id);
+      return d.descrizione !== o?.descrizione || d.attiva !== (o?.attiva ?? true);
+    }),
   }));
 
-  const isDirty = computed(() => {
-    const { created, updated, deleted } = changes.value;
-    return created.length + updated.length + deleted.length > 0;
-  });
+  const isDirty = computed(
+    () => changes.value.created.length + changes.value.updated.length > 0,
+  );
 
   const isDuplicate = (descrizione: string, ignoreKey?: string) =>
-    visible.value.some(
+    drafts.value.some(
       (d) =>
         d.key !== ignoreKey &&
         d.descrizione.toLowerCase() === descrizione.trim().toLowerCase(),
     );
 
-  return { visible, changes, isDirty, add, update, remove, reset, isDuplicate };
+  return { drafts, changes, isDirty, add, update, toggle, reset, isDuplicate };
 }

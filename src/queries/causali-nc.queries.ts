@@ -32,31 +32,26 @@ export const useUpdateCausaleNc = () =>
     causaliAndNc,
   );
 
-type CausaleChange = { id?: number; descrizione: string; attiva?: boolean };
+type CausaleChange = { id?: number; descrizione: string; attiva: boolean };
 
 /**
  * Salva in blocco le modifiche del dialog. Le chiamate sono sequenziali
- * (prima le disattivazioni, poi le modifiche, infine le nuove) per non far
- * collidere le descrizioni sul backend; l'invalidazione avviene una sola volta.
+ * (prima le modifiche, poi le nuove) per non far collidere le descrizioni
+ * sul backend; l'invalidazione avviene una sola volta. Attivazione e
+ * disattivazione passano dal PUT, che riceve sempre `attiva`.
  */
 export const useSaveCausaliNc = () =>
   useApiMutation(
-    async (c: {
-      created: CausaleChange[];
-      updated: CausaleChange[];
-      deleted: CausaleChange[];
-    }) => {
-      for (const d of c.deleted)
-        await causaliNonConformitaService.remove(d.id!);
+    async (c: { created: CausaleChange[]; updated: CausaleChange[] }) => {
       for (const d of c.updated)
         await causaliNonConformitaService.update(d.id!, {
           descrizione: d.descrizione,
-          attiva: d.attiva ?? true,
+          attiva: d.attiva,
         });
       for (const d of c.created)
         await causaliNonConformitaService.create({
           descrizione: d.descrizione,
-          attiva: true,
+          attiva: d.attiva,
         });
     },
     "Errore nel salvataggio delle causali",
