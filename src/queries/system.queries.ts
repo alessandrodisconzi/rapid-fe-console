@@ -94,15 +94,33 @@ export const useGlobalSearch = (
 };
 
 // ── Import ──────────────────────────────────────────────────────────────
-// L'import può toccare qualunque dato → invalida l'intera cache.
-export const useImportFiles = () =>
-  useApiMutation(loadersService.import, "Errore nell'importazione dei file", [
-    [],
-  ]);
+type ImportVars<F> = {
+  lotto: boolean;
+  files: F;
+};
 
-export const useImportLotti = () =>
+// L'import dal gestionale può creare/aggiornare ordini, clienti, articoli e codici articolo.
+export const useImportFiles = () =>
   useApiMutation(
-    loadersService.importLotti,
-    "Errore nell'importazione dei lotti",
-    [[]],
+    ({ lotto, files }: ImportVars<File[]>) => {
+      if (lotto) {
+        return loadersService.importLotti(files);
+      } else {
+        return loadersService.import(files);
+      }
+    },
+    "Errore nell'importazione dei file",
+    [
+      keys.ordini.all,
+      keys.clienti.all,
+      keys.articoli.all,
+      keys.codiciArticolo.all,
+    ],
   );
+
+// export const useImportLotti = () =>
+//   useApiMutation(
+//     loadersService.importLotti,
+//     "Errore nell'importazione dei lotti",
+//     [[]],
+//   );

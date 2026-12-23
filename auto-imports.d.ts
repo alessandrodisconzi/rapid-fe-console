@@ -1211,7 +1211,6 @@ declare module 'vue' {
     readonly useImage: UnwrapRef<typeof import('@vueuse/core')['useImage']>
     readonly useImpersonate: UnwrapRef<typeof import('./src/queries/auth.queries')['useImpersonate']>
     readonly useImportFiles: UnwrapRef<typeof import('./src/queries/system.queries')['useImportFiles']>
-    readonly useImportLotti: UnwrapRef<typeof import('./src/queries/system.queries')['useImportLotti']>
     readonly useInfiniteScroll: UnwrapRef<typeof import('@vueuse/core')['useInfiniteScroll']>
     readonly useInizializzaStandard: UnwrapRef<typeof import('./src/queries/pianificazione.queries')['useInizializzaStandard']>
     readonly useIntersectionObserver: UnwrapRef<typeof import('@vueuse/core')['useIntersectionObserver']>

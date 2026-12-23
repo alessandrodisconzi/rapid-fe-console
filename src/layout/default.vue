@@ -2,9 +2,11 @@
 import SidebarIcon from "@primeicons/vue/sidebar";
 import Sun from "@primeicons/vue/sun";
 import Moon from "@primeicons/vue/moon";
-import { ChevronDown } from "@primeicons/vue";
+import { ChevronDown, CloudUpload } from "@primeicons/vue";
 
 import { isMenuGroup, type MenuItem } from "@/stores/app";
+import CaricaOrdiniDialog from "@/components/ordini/CaricaOrdiniDialog.vue";
+import { useDialog } from "primevue/usedialog";
 
 const { current, toggle } = useThemePreset();
 const isDark = computed(() => current.value !== "default");
@@ -58,6 +60,19 @@ watch(
   },
   { immediate: true },
 );
+
+const dialog = useDialog();
+
+const handleUploadOrdini = () => {
+  dialog.open(CaricaOrdiniDialog, {
+    props: {
+      header: "Importa da gestionale",
+      modal: true,
+      closable: true,
+      style: { width: "40rem" },
+    },
+  });
+};
 </script>
 <template>
   <SidebarLayout class="h-screen relative!">
@@ -165,18 +180,29 @@ watch(
           </SidebarTrigger>
           <span v-if="activeEntry" class="flex items-center gap-1.5 text-sm">
             <template v-if="activeEntry.parent">
-              <span class="text-surface-500">{{ activeEntry.parent.title }}</span>
+              <span class="text-surface-500">{{
+                activeEntry.parent.title
+              }}</span>
               <span class="text-surface-400">/</span>
             </template>
             <span class="font-medium">{{ activeEntry.item.title }}</span>
           </span>
         </div>
         <div class="flex gap-1">
+          <Button
+            severity="secondary"
+            variant="text"
+            @click="handleUploadOrdini"
+          >
+            <CloudUpload />
+          </Button>
           <NotificheButton />
           <Button
             severity="secondary"
             variant="text"
-            :aria-label="isDark ? 'Passa al tema chiaro' : 'Passa al tema scuro'"
+            :aria-label="
+              isDark ? 'Passa al tema chiaro' : 'Passa al tema scuro'
+            "
             @click="toggle"
           >
             <component :is="isDark ? Sun : Moon" />

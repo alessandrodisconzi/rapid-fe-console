@@ -21,6 +21,7 @@ declare module 'vue' {
     CambiaPasswordDialog: typeof import('./src/components/utenti/CambiaPasswordDialog.vue')['default']
     Card: typeof import('primevue/card')['default']
     CaricaDocumentiDialog: typeof import('./src/components/documenti/CaricaDocumentiDialog.vue')['default']
+    CaricaOrdiniDialog: typeof import('./src/components/ordini/CaricaOrdiniDialog.vue')['default']
     CartelliniDataTable: typeof import('./src/components/cartellini/CartelliniDataTable.vue')['default']
     CDatePickerButtonBar: typeof import('./src/components/ui/datepicker/CDatePickerButtonBar.vue')['default']
     CertificatiDataTable: typeof import('./src/components/certificati/CertificatiDataTable.vue')['default']

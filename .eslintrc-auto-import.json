@@ -574,7 +574,6 @@
     "useImage": true,
     "useImpersonate": true,
     "useImportFiles": true,
-    "useImportLotti": true,
     "useInfiniteScroll": true,
     "useInizializzaStandard": true,
     "useIntersectionObserver": true,
