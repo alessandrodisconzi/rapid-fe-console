@@ -95,8 +95,7 @@ const errors = computed(() => {
   };
 });
 
-const { mutate: createCartellini, isPending: isSaving } =
-  useCreateCartellini();
+const { mutate: createCartellini, isPending: isSaving } = useCreateCartellini();
 
 const onSave = () => {
   submitted.value = true;
@@ -158,7 +157,12 @@ const onSave = () => {
         :disabled="isSaving"
         :invalid="!!errors.tipo"
       />
-      <Message v-if="errors.tipo" severity="error" size="small" variant="simple">
+      <Message
+        v-if="errors.tipo"
+        severity="error"
+        size="small"
+        variant="simple"
+      >
         {{ errors.tipo }}
       </Message>
     </div>
@@ -178,7 +182,12 @@ const onSave = () => {
         showIcon
         fluid
       />
-      <Message v-if="errors.data" severity="error" size="small" variant="simple">
+      <Message
+        v-if="errors.data"
+        severity="error"
+        size="small"
+        variant="simple"
+      >
         {{ errors.data }}
       </Message>
     </div>

@@ -59,6 +59,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/articoli/[id].checklist': RouteRecordInfo<
+      '/articoli/[id].checklist',
+      '/articoli/:id/checklist',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/cartellini/': RouteRecordInfo<
       '/cartellini/',
       '/cartellini',
@@ -76,6 +83,13 @@ declare module 'vue-router/auto-routes' {
     '/non-conformita/': RouteRecordInfo<
       '/non-conformita/',
       '/non-conformita',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/non-conformita/crea': RouteRecordInfo<
+      '/non-conformita/crea',
+      '/non-conformita/crea',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -272,6 +286,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/articoli/[id].checklist.vue': {
+      routes:
+        | '/articoli/[id].checklist'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
     'src/pages/cartellini/index.vue': {
       routes:
         | '/cartellini/'
@@ -291,6 +313,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/non-conformita/index.vue': {
       routes:
         | '/non-conformita/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/non-conformita/crea.vue': {
+      routes:
+        | '/non-conformita/crea'
       views:
         | never
       pathParamNames:

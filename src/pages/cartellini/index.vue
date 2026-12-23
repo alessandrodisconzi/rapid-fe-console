@@ -1,16 +1,14 @@
-<script setup lang="ts">
-import { Plus } from "@primeicons/vue";
-</script>
+<script setup lang="ts"></script>
 <template>
   <div class="p-4">
     <Card>
       <template #title>
         <div class="flex justify-between">
           <div>Cartellini</div>
-          <Button @click="">
+          <!-- <Button @click="">
             <Plus />
             Nuovo cartellino
-          </Button>
+          </Button> -->
         </div>
       </template>
       <template #content>

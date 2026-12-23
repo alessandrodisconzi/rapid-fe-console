@@ -5,7 +5,6 @@ import {
   EllipsisH,
   ExclamationTriangle,
   FilterSlash,
-  InfoCircle,
   ListCheck,
   Tags,
   Times,
@@ -134,12 +133,13 @@ type Azione = {
   visible: () => boolean;
   disabled?: (articoli: ArticoloMinimalDto[]) => boolean;
   /** Assente: azione non ancora implementata, mostrata disabilitata */
-  run?: (articoli: ArticoloMinimalDto[], target: HTMLElement) => void;
+  run?: (articoli: ArticoloMinimalDto[]) => void;
 };
 
 const { isAuthorized } = useAuthorization();
 const { isAdmin } = useAuthentication();
 const dialog = useDialog();
+const router = useRouter();
 const confirm = useConfirm();
 
 const apriCambioStato = (articoli: ArticoloMinimalDto[]) => {
@@ -180,17 +180,26 @@ const apriNuovoCartellino = (articoli: ArticoloMinimalDto[]) => {
   });
 };
 
+// Cancellazione: operazione delicata, quindi conferma in una modale (non un popup
+// ancorato: dal menu della riga il pulsante di riferimento sparisce con il menu)
+const CONFIRM_GROUP = "elimina-articoli";
+const daEliminare = ref<ArticoloMinimalDto[]>([]);
+
 const { mutate: deleteArticoli } = useDeleteArticoli();
-const confermaElimina = (articoli: ArticoloMinimalDto[], target: HTMLElement) => {
+const confermaElimina = (articoli: ArticoloMinimalDto[]) => {
+  daEliminare.value = articoli;
   confirm.require({
-    target,
-    message:
+    group: CONFIRM_GROUP,
+    header:
       articoli.length === 1
-        ? `Vuoi cancellare l'articolo ${articoli[0]?.matricola ?? ""}?`
-        : `Vuoi cancellare ${articoli.length} articoli?`,
-    icon: InfoCircle,
+        ? "Elimina articolo"
+        : `Elimina ${articoli.length} articoli`,
+    // Il testo vero è nello slot #message, che elenca le matricole
+    message: "",
     rejectProps: { label: "Annulla", severity: "secondary", outlined: true },
-    acceptProps: { label: "Conferma", severity: "danger" },
+    acceptProps: { label: "Elimina", severity: "danger" },
+    // Su un'azione irreversibile Invio non deve confermare
+    defaultFocus: "reject",
     accept: () => {
       const ids = articoli.map((a) => a.id).filter((id) => id != null);
       deleteArticoli(ids, {
@@ -202,7 +211,9 @@ const confermaElimina = (articoli: ArticoloMinimalDto[], target: HTMLElement) =>
             );
           else
             sendMessageSuccess(
-              eliminati === 1 ? "Articolo cancellato" : `${eliminati} articoli cancellati`,
+              eliminati === 1
+                ? "Articolo cancellato"
+                : `${eliminati} articoli cancellati`,
             );
         },
       });
@@ -225,7 +236,12 @@ const azioni: Azione[] = [
     icon: ExclamationTriangle,
     massiva: false,
     visible: () => isAuthorized(Permessi.NC.CREATE),
-    // TODO: creazione non conformità
+    run: ([articolo]) =>
+      articolo?.id != null &&
+      router.push({
+        path: "/non-conformita/crea",
+        query: { articolo: articolo.id },
+      }),
   },
   {
     label: "Cambio stato",
@@ -242,7 +258,8 @@ const azioni: Azione[] = [
     icon: ListCheck,
     massiva: false,
     visible: () => true,
-    // TODO: compilazione checklist
+    run: ([articolo]) =>
+      articolo?.id != null && router.push(`/articoli/${articolo.id}/checklist`),
   },
   {
     label: "Elimina",
@@ -266,9 +283,7 @@ const azioniMassive = computed(() =>
 const menuRef = useTemplateRef<InstanceType<typeof MenuComponent>>("menuRef");
 const menuItems = ref<MenuItem[]>([]);
 
-function toggleMenu(event: MouseEvent, articolo: ArticoloMinimalDto) {
-  // Il menu si chiude al click: la conferma si ancora al pulsante della riga
-  const target = event.currentTarget as HTMLElement;
+function toggleMenu(event: Event, articolo: ArticoloMinimalDto) {
   menuItems.value = azioni
     .filter((a) => a.visible())
     .map((a) => ({
@@ -277,7 +292,7 @@ function toggleMenu(event: MouseEvent, articolo: ArticoloMinimalDto) {
       disabled: isDisabled(a, [articolo]),
       // `class` finisce sul <li>: il colore va forzato su content/label/icona interni
       class: a.danger ? "**:text-red-500! dark:**:text-red-400!" : undefined,
-      command: () => a.run?.([articolo], target),
+      command: () => a.run?.([articolo]),
     }));
   menuRef.value?.toggle(event);
 }
@@ -312,9 +327,7 @@ function toggleMenu(event: MouseEvent, articolo: ArticoloMinimalDto) {
           size="small"
           :severity="azione.danger ? 'danger' : undefined"
           :disabled="isDisabled(azione, selection)"
-          @click="
-            azione.run?.(selection, $event.currentTarget as HTMLElement)
-          "
+          @click="azione.run?.(selection)"
         >
           <component :is="azione.icon" />
           {{ azione.label }}
@@ -494,6 +507,28 @@ function toggleMenu(event: MouseEvent, articolo: ArticoloMinimalDto) {
     </template>
   </DataTable>
   <Menu ref="menuRef" :model="menuItems" popup class="w-44" />
-  <ConfirmPopup />
+  <ConfirmDialog :group="CONFIRM_GROUP" class="w-120 max-w-[95vw]">
+    <template #message>
+      <div class="flex gap-4">
+        <ExclamationTriangle class="shrink-0 text-red-500 text-2xl" />
+        <div class="flex flex-col gap-2">
+          <p v-if="daEliminare.length === 1">
+            Vuoi eliminare l'articolo
+            <strong>{{ daEliminare[0]?.matricola }}</strong
+            >?
+          </p>
+          <template v-else>
+            <p>
+              Vuoi eliminare <strong>{{ daEliminare.length }} articoli</strong>?
+            </p>
+            <p class="text-sm text-muted-color max-h-32 overflow-auto">
+              {{ daEliminare.map((a) => a.matricola).join(", ") }}
+            </p>
+          </template>
+          <p class="text-sm">L'operazione non può essere annullata.</p>
+        </div>
+      </div>
+    </template>
+  </ConfirmDialog>
 </template>
 <style scoped></style>
