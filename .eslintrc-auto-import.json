@@ -511,6 +511,7 @@
     "useDebounceFn": true,
     "useDebouncedRefHistory": true,
     "useDebouncedValue": true,
+    "useDeleteArticoli": true,
     "useDeleteArticolo": true,
     "useDeleteCartellino": true,
     "useDeleteChecklistArticolo": true,

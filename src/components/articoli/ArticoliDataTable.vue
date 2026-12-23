@@ -5,12 +5,19 @@ import {
   EllipsisH,
   ExclamationTriangle,
   FilterSlash,
+  InfoCircle,
   ListCheck,
   Tags,
+  Times,
   Trash,
 } from "@primeicons/vue";
+import type { Component } from "vue";
 import type { DataTableSortMeta } from "primevue/datatable";
 import type MenuComponent from "primevue/menu";
+import type { MenuItem } from "primevue/menuitem";
+import type { ArticoloMinimalDto } from "@/services/api-schema";
+import CambioStatoDialog from "./CambioStatoDialog.vue";
+import NuovoCartellinoDialog from "@/components/cartellini/NuovoCartellinoDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────
 const emptyFilters = () => ({
@@ -108,21 +115,170 @@ useInfiniteScroll(
   },
 );
 
-const menuRef = useTemplateRef<InstanceType<typeof MenuComponent>>("menuRef");
-const items = ref([
-  { label: "Aggiungi cartellino", icon: Clock },
-  { label: "Aggiungi N.C.", icon: ExclamationTriangle },
-  { label: "Cambio stato", icon: Tags },
-  { label: "Checklist", icon: ListCheck },
+// ── Selezione ───────────────────────────────────────────────────────────
+// Con lo scroll infinito "seleziona tutto" prende solo le righe già caricate
+const selection = ref<ArticoloMinimalDto[]>([]);
+const clearSelection = () => (selection.value = []);
+
+// Cambiati filtri o ordinamento, la selezione potrebbe contenere righe non più visibili
+watch([sort, filter], clearSelection);
+
+// ── Azioni ──────────────────────────────────────────────────────────────
+// Ogni azione lavora su una lista di articoli: il menu della riga la chiama con
+// la sola riga, la barra con la selezione (solo le azioni `massiva`).
+type Azione = {
+  label: string;
+  icon: Component;
+  massiva: boolean;
+  danger?: boolean;
+  visible: () => boolean;
+  disabled?: (articoli: ArticoloMinimalDto[]) => boolean;
+  /** Assente: azione non ancora implementata, mostrata disabilitata */
+  run?: (articoli: ArticoloMinimalDto[], target: HTMLElement) => void;
+};
+
+const { isAuthorized } = useAuthorization();
+const { isAdmin } = useAuthentication();
+const dialog = useDialog();
+const confirm = useConfirm();
+
+const apriCambioStato = (articoli: ArticoloMinimalDto[]) => {
+  dialog.open(CambioStatoDialog, {
+    data: { articoli },
+    props: {
+      header:
+        articoli.length === 1
+          ? `Cambio stato: ${articoli[0]?.matricola ?? ""}`
+          : `Cambio stato di ${articoli.length} articoli`,
+      modal: true,
+      closable: true,
+      style: { width: "30rem" },
+      breakpoints: { "640px": "95vw" },
+    },
+    onClose: (opt) => {
+      if (opt?.data?.saved) clearSelection();
+    },
+  });
+};
+
+const apriNuovoCartellino = (articoli: ArticoloMinimalDto[]) => {
+  dialog.open(NuovoCartellinoDialog, {
+    data: { articoli },
+    props: {
+      header:
+        articoli.length === 1
+          ? `Nuovo cartellino: ${articoli[0]?.matricola ?? ""}`
+          : `Nuovo cartellino per ${articoli.length} articoli`,
+      modal: true,
+      closable: true,
+      style: { width: "30rem" },
+      breakpoints: { "640px": "95vw" },
+    },
+    onClose: (opt) => {
+      if (opt?.data?.saved) clearSelection();
+    },
+  });
+};
+
+const { mutate: deleteArticoli } = useDeleteArticoli();
+const confermaElimina = (articoli: ArticoloMinimalDto[], target: HTMLElement) => {
+  confirm.require({
+    target,
+    message:
+      articoli.length === 1
+        ? `Vuoi cancellare l'articolo ${articoli[0]?.matricola ?? ""}?`
+        : `Vuoi cancellare ${articoli.length} articoli?`,
+    icon: InfoCircle,
+    rejectProps: { label: "Annulla", severity: "secondary", outlined: true },
+    acceptProps: { label: "Conferma", severity: "danger" },
+    accept: () => {
+      const ids = articoli.map((a) => a.id).filter((id) => id != null);
+      deleteArticoli(ids, {
+        onSuccess: ({ eliminati, falliti }) => {
+          clearSelection();
+          if (falliti > 0)
+            sendMessageWarning(
+              `${eliminati} articoli cancellati, ${falliti} non cancellati`,
+            );
+          else
+            sendMessageSuccess(
+              eliminati === 1 ? "Articolo cancellato" : `${eliminati} articoli cancellati`,
+            );
+        },
+      });
+    },
+  });
+};
+
+const azioni: Azione[] = [
+  {
+    label: "Aggiungi cartellino",
+    icon: Clock,
+    massiva: true,
+    visible: () =>
+      isAuthorized(Permessi.CARTELLINO.PRODUZIONE.ADD) ||
+      isAuthorized(Permessi.CARTELLINO.COLLAUDO.ADD),
+    run: apriNuovoCartellino,
+  },
+  {
+    label: "Aggiungi N.C.",
+    icon: ExclamationTriangle,
+    massiva: false,
+    visible: () => isAuthorized(Permessi.NC.CREATE),
+    // TODO: creazione non conformità
+  },
+  {
+    label: "Cambio stato",
+    icon: Tags,
+    massiva: true,
+    visible: () => isAuthorized(Permessi.ARTICOLO.UPDATE),
+    // Un articolo evaso può essere modificato solo da un amministratore
+    disabled: (articoli) =>
+      !isAdmin.value && articoli.some((a) => a.stato === StatoArticolo.EVASO),
+    run: apriCambioStato,
+  },
+  {
+    label: "Checklist",
+    icon: ListCheck,
+    massiva: false,
+    visible: () => true,
+    // TODO: compilazione checklist
+  },
   {
     label: "Elimina",
     icon: Trash,
-    // `class` finisce sul <li>: il colore va forzato su content/label/icona interni
-    class: "**:text-red-500! dark:**:text-red-400!",
+    massiva: true,
+    danger: true,
+    visible: () => isAuthorized(Permessi.ARTICOLO.DELETE),
+    run: confermaElimina,
   },
-]);
+];
 
-function toggleMenu(event: MouseEvent) {
+const isDisabled = (azione: Azione, articoli: ArticoloMinimalDto[]) =>
+  !azione.run || (azione.disabled?.(articoli) ?? false);
+
+const azioniMassive = computed(() =>
+  azioni.filter((a) => a.massiva && a.visible()),
+);
+
+// ── Menu della riga ─────────────────────────────────────────────────────
+// Un solo menu per tutta la tabella: le voci si ricostruiscono sulla riga cliccata
+const menuRef = useTemplateRef<InstanceType<typeof MenuComponent>>("menuRef");
+const menuItems = ref<MenuItem[]>([]);
+
+function toggleMenu(event: MouseEvent, articolo: ArticoloMinimalDto) {
+  // Il menu si chiude al click: la conferma si ancora al pulsante della riga
+  const target = event.currentTarget as HTMLElement;
+  menuItems.value = azioni
+    .filter((a) => a.visible())
+    .map((a) => ({
+      label: a.label,
+      icon: a.icon,
+      disabled: isDisabled(a, [articolo]),
+      // `class` finisce sul <li>: il colore va forzato su content/label/icona interni
+      class: a.danger ? "**:text-red-500! dark:**:text-red-400!" : undefined,
+      command: () => a.run?.([articolo], target),
+    }));
   menuRef.value?.toggle(event);
 }
 </script>
@@ -130,6 +286,8 @@ function toggleMenu(event: MouseEvent) {
   <DataTable
     ref="table"
     :value="articoli"
+    v-model:selection="selection"
+    dataKey="id"
     lazy
     sortMode="multiple"
     removableSort
@@ -140,7 +298,40 @@ function toggleMenu(event: MouseEvent) {
     :loading="isPending"
   >
     <template #header>
-      <div class="flex flex-wrap gap-3">
+      <!-- Con righe selezionate la barra dei filtri lascia il posto alle azioni massive -->
+      <div v-if="selection.length" class="flex flex-wrap items-center gap-3">
+        <span class="font-medium">
+          {{ selection.length }}
+          {{ selection.length === 1 ? "selezionato" : "selezionati" }}
+        </span>
+        <Button
+          v-for="azione in azioniMassive"
+          :key="azione.label"
+          type="button"
+          variant="outlined"
+          size="small"
+          :severity="azione.danger ? 'danger' : undefined"
+          :disabled="isDisabled(azione, selection)"
+          @click="
+            azione.run?.(selection, $event.currentTarget as HTMLElement)
+          "
+        >
+          <component :is="azione.icon" />
+          {{ azione.label }}
+        </Button>
+        <Button
+          type="button"
+          variant="text"
+          severity="secondary"
+          size="small"
+          class="ml-auto"
+          @click="clearSelection"
+        >
+          <Times />
+          Annulla selezione
+        </Button>
+      </div>
+      <div v-else class="flex flex-wrap gap-3">
         <InputGroup class="w-auto!">
           <Select
             v-model="filters.dateField"
@@ -233,6 +424,7 @@ function toggleMenu(event: MouseEvent) {
         </Button>
       </div>
     </template>
+    <Column selectionMode="multiple" headerStyle="width: 3rem" />
     <Column field="matricola" header="Matricola" sortable />
     <Column field="stato" header="Stato" sortable>
       <template #body="{ data }">
@@ -276,42 +468,19 @@ function toggleMenu(event: MouseEvent) {
       </template>
     </Column>
     <Column>
-      <template #body>
-        <div class="flex gap-3">
-          <Menu ref="menuRef" :model="items" popup class="w-40" />
-          <Button
-            iconOnly
-            v-tooltip="'Opzioni'"
-            aria-label="add cartellino"
-            rounded
-            severity="primary"
-            variant="text"
-            size="medium"
-            @click="toggleMenu"
-          >
-            <EllipsisH />
-          </Button>
-          <!-- <Button
-            iconOnly
-            v-tooltip="'Aggiungi cartellino'"
-            aria-label="add cartellino"
-            rounded
-            severity="primary"
-            variant="text"
-          >
-            <Clock />
-          </Button>
-          <Button
-            iconOnly
-            rounded
-            v-tooltip="'Aggiungi non conformità'"
-            aria-label="add nc"
-            class="bg-yellow-50! dark:bg-yellow-950! border-yellow-50! dark:border-yellow-950! text-yellow-700! dark:text-yellow-300!"
-            size="small"
-          >
-            <InfoCircle />
-          </Button> -->
-        </div>
+      <template #body="{ data }">
+        <Button
+          iconOnly
+          v-tooltip="'Opzioni'"
+          aria-label="Opzioni"
+          rounded
+          severity="primary"
+          variant="text"
+          size="medium"
+          @click="toggleMenu($event, data)"
+        >
+          <EllipsisH />
+        </Button>
       </template>
     </Column>
     <template #footer>
@@ -324,5 +493,7 @@ function toggleMenu(event: MouseEvent) {
       </div>
     </template>
   </DataTable>
+  <Menu ref="menuRef" :model="menuItems" popup class="w-44" />
+  <ConfirmPopup />
 </template>
 <style scoped></style>

@@ -247,6 +247,27 @@ export const useDeleteArticolo = () =>
     articoliAndOrdini,
   );
 
+/**
+ * Cancellazione di più articoli. Il backend non ha un endpoint bulk: una chiamata per id,
+ * con un solo errore (globale) se falliscono tutte e il conteggio dei falliti altrimenti.
+ */
+export const useDeleteArticoli = () =>
+  useApiMutation(
+    async (ids: number[]) => {
+      const results = await Promise.allSettled(
+        ids.map((id) => articoliService.remove(id)),
+      );
+      const falliti = results.filter(
+        (r): r is PromiseRejectedResult => r.status === "rejected",
+      );
+      if (falliti.length > 0 && falliti.length === ids.length)
+        throw falliti[0]!.reason;
+      return { eliminati: ids.length - falliti.length, falliti: falliti.length };
+    },
+    "Errore nella cancellazione degli articoli",
+    articoliAndOrdini,
+  );
+
 export const useChangeStatoArticoli = () =>
   useApiMutation(
     articoliService.changeState,

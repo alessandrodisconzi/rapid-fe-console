@@ -438,6 +438,7 @@ declare global {
   const useDebounceFn: typeof import('@vueuse/core').useDebounceFn
   const useDebouncedRefHistory: typeof import('@vueuse/core').useDebouncedRefHistory
   const useDebouncedValue: typeof import('./src/queries/_shared').useDebouncedValue
+  const useDeleteArticoli: typeof import('./src/queries/articoli.queries').useDeleteArticoli
   const useDeleteArticolo: typeof import('./src/queries/articoli.queries').useDeleteArticolo
   const useDeleteCartellino: typeof import('./src/queries/cartellini.queries').useDeleteCartellino
   const useDeleteChecklistArticolo: typeof import('./src/queries/checklist.queries').useDeleteChecklistArticolo
@@ -1150,6 +1151,7 @@ declare module 'vue' {
     readonly useDebounceFn: UnwrapRef<typeof import('@vueuse/core')['useDebounceFn']>
     readonly useDebouncedRefHistory: UnwrapRef<typeof import('@vueuse/core')['useDebouncedRefHistory']>
     readonly useDebouncedValue: UnwrapRef<typeof import('./src/queries/_shared')['useDebouncedValue']>
+    readonly useDeleteArticoli: UnwrapRef<typeof import('./src/queries/articoli.queries')['useDeleteArticoli']>
     readonly useDeleteArticolo: UnwrapRef<typeof import('./src/queries/articoli.queries')['useDeleteArticolo']>
     readonly useDeleteCartellino: UnwrapRef<typeof import('./src/queries/cartellini.queries')['useDeleteCartellino']>
     readonly useDeleteChecklistArticolo: UnwrapRef<typeof import('./src/queries/checklist.queries')['useDeleteChecklistArticolo']>
