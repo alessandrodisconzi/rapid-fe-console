@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { Download, Trash } from "@primeicons/vue";
 import DocumentoThumbnail from "./DocumentoThumbnail.vue";
-import {
-  formatDataOra,
-  formatDimensione,
-  iconaFile,
-  type DocumentoRow,
-} from "./documenti";
+import { type DocumentoRow } from "./documenti";
 
 defineProps<{
   documenti: DocumentoRow[];

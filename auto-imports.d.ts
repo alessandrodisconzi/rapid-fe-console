@@ -108,11 +108,14 @@ declare global {
   const eagerComputed: typeof import('@vueuse/core').eagerComputed
   const effectScope: typeof import('vue').effectScope
   const encodeBase64: typeof import('./src/utility/base64').encodeBase64
+  const estensione: typeof import('./src/utility/fileupload').estensione
   const extendRef: typeof import('@vueuse/core').extendRef
   const formatCurrency: typeof import("./src/utility/common").formatCurrency
+  const formatDataOra: typeof import('./src/utility/date').formatDataOra
   const formatDate: typeof import("./src/utility/calendar").formatDate
   const formatDateSmart: typeof import("./src/utility/calendar").formatDateSmart
   const formatDateTime: typeof import("./src/utility/calendar").formatDateTime
+  const formatDimensione: typeof import('./src/utility/fileupload').formatDimensione
   const formatDuration: typeof import('./src/utility/date').formatDuration
   const formatTime: typeof import("./src/utility/calendar").formatTime
   const fromDb: typeof import('./src/utility/date').fromDb
@@ -155,6 +158,7 @@ declare global {
   const humanizeDuration: typeof import('./src/utility/date').humanizeDuration
   const iconaDinamica: typeof import("./src/utility/common").iconaDinamica
   const iconaDinamicaByExt: typeof import("./src/utility/common").iconaDinamicaByExt
+  const iconaFile: typeof import('./src/utility/fileupload').iconaFile
   const ignorableWatch: typeof import('@vueuse/core').ignorableWatch
   const infoService: typeof import('./src/services/_generated/info.service').infoService
   const inject: typeof import('vue').inject
@@ -177,6 +181,7 @@ declare global {
   const isCustomPagedModelTipoDocumentoDto: typeof import('./src/services/api-typeguards').isCustomPagedModelTipoDocumentoDto
   const isDefined: typeof import('@vueuse/core').isDefined
   const isDocumentoMinimalDto: typeof import('./src/services/api-typeguards').isDocumentoMinimalDto
+  const isImmagine: typeof import('./src/utility/fileupload').isImmagine
   const isMenuGroup: typeof import('./src/stores/app').isMenuGroup
   const isNotificaUnread: typeof import('./src/utility/notifiche').isNotificaUnread
   const isOrdineMinimalDto: typeof import('./src/services/api-typeguards').isOrdineMinimalDto
@@ -877,7 +882,10 @@ declare module 'vue' {
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly encodeBase64: UnwrapRef<typeof import('./src/utility/base64')['encodeBase64']>
+    readonly estensione: UnwrapRef<typeof import('./src/utility/fileupload')['estensione']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
+    readonly formatDataOra: UnwrapRef<typeof import('./src/utility/date')['formatDataOra']>
+    readonly formatDimensione: UnwrapRef<typeof import('./src/utility/fileupload')['formatDimensione']>
     readonly formatDuration: UnwrapRef<typeof import('./src/utility/date')['formatDuration']>
     readonly fromDbDate: UnwrapRef<typeof import('./src/utility/date')['fromDbDate']>
     readonly fromDbTimestamp: UnwrapRef<typeof import('./src/utility/date')['fromDbTimestamp']>
@@ -892,6 +900,7 @@ declare module 'vue' {
     readonly hasValue: UnwrapRef<typeof import('./src/queries/_shared')['hasValue']>
     readonly healthService: UnwrapRef<typeof import('./src/services/_generated/health.service')['healthService']>
     readonly humanizeDuration: UnwrapRef<typeof import('./src/utility/date')['humanizeDuration']>
+    readonly iconaFile: UnwrapRef<typeof import('./src/utility/fileupload')['iconaFile']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
     readonly infoService: UnwrapRef<typeof import('./src/services/_generated/info.service')['infoService']>
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
@@ -911,6 +920,7 @@ declare module 'vue' {
     readonly isCustomPagedModelTipoDocumentoDto: UnwrapRef<typeof import('./src/services/api-typeguards')['isCustomPagedModelTipoDocumentoDto']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
     readonly isDocumentoMinimalDto: UnwrapRef<typeof import('./src/services/api-typeguards')['isDocumentoMinimalDto']>
+    readonly isImmagine: UnwrapRef<typeof import('./src/utility/fileupload')['isImmagine']>
     readonly isMenuGroup: UnwrapRef<typeof import('./src/stores/app')['isMenuGroup']>
     readonly isNotificaUnread: UnwrapRef<typeof import('./src/utility/notifiche')['isNotificaUnread']>
     readonly isOrdineMinimalDto: UnwrapRef<typeof import('./src/services/api-typeguards')['isOrdineMinimalDto']>

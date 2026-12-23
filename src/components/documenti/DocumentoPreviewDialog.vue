@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Download, ExternalLink } from "@primeicons/vue";
-import { formatDataOra, formatDimensione, iconaFile, type DocumentoRow } from "./documenti";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+} from "@primeicons/vue";
+import { type DocumentoRow } from "./documenti";
 
 const props = defineProps<{ documenti: DocumentoRow[] }>();
 const emit = defineEmits<{ download: [doc: DocumentoRow] }>();
@@ -11,7 +16,11 @@ const index = defineModel<number>("index", { default: 0 });
 
 const corrente = computed(() => props.documenti[index.value]);
 
-const { data: blob, isFetching, isError } = useDocumentoPreview(
+const {
+  data: blob,
+  isFetching,
+  isError,
+} = useDocumentoPreview(
   computed(() => (visible.value ? corrente.value?.id : undefined)),
 );
 const src = useObjectUrl(computed(() => blob.value ?? undefined));
@@ -66,8 +75,10 @@ const apriInNuovaScheda = () => blob.value && openBlob(blob.value);
         <div class="min-w-0">
           <div class="truncate font-semibold">{{ corrente.nomeFile }}</div>
           <div class="text-muted-color text-xs">
-            {{ corrente.tipo.descrizione }} · {{ formatDimensione(corrente.dimensione) }} ·
-            {{ corrente.userCreazione }} · {{ formatDataOra(corrente.dataCreazione) }}
+            {{ corrente.tipo.descrizione }} ·
+            {{ formatDimensione(corrente.dimensione) }} ·
+            {{ corrente.userCreazione }} ·
+            {{ formatDataOra(corrente.dataCreazione) }}
           </div>
         </div>
         <span class="text-muted-color ml-4 shrink-0 text-sm">
@@ -76,9 +87,13 @@ const apriInNuovaScheda = () => blob.value && openBlob(blob.value);
       </div>
     </template>
 
-    <div class="relative flex flex-1 items-center justify-center bg-surface-100 dark:bg-surface-950">
+    <div
+      class="relative flex flex-1 items-center justify-center bg-surface-100 dark:bg-surface-950"
+    >
       <ProgressSpinner v-if="isFetching" />
-      <Message v-else-if="isError" severity="error">Impossibile caricare l'anteprima</Message>
+      <Message v-else-if="isError" severity="error"
+        >Impossibile caricare l'anteprima</Message
+      >
       <template v-else-if="src">
         <img
           v-if="tipoAnteprima === 'image'"
@@ -97,10 +112,16 @@ const apriInNuovaScheda = () => blob.value && openBlob(blob.value);
             v-if="corrente"
             :is="iconaFile(corrente.nomeFile).icon"
             :class="iconaFile(corrente.nomeFile).color"
-            class="!h-16 !w-16"
+            class="h-16! w-16!"
           />
-          <div class="text-muted-color">Anteprima non disponibile per questo formato</div>
-          <Button v-if="corrente" label="Scarica" @click="emit('download', corrente)">
+          <div class="text-muted-color">
+            Anteprima non disponibile per questo formato
+          </div>
+          <Button
+            v-if="corrente"
+            label="Scarica"
+            @click="emit('download', corrente)"
+          >
             <template #icon><Download /></template>
           </Button>
         </div>
@@ -111,7 +132,7 @@ const apriInNuovaScheda = () => blob.value && openBlob(blob.value);
         iconOnly
         rounded
         severity="secondary"
-        class="!absolute top-1/2 left-4 -translate-y-1/2 shadow"
+        class="absolute! top-1/2 left-4 -translate-y-1/2 shadow"
         aria-label="Precedente"
         @click="precedente"
       >
@@ -122,7 +143,7 @@ const apriInNuovaScheda = () => blob.value && openBlob(blob.value);
         iconOnly
         rounded
         severity="secondary"
-        class="!absolute top-1/2 right-4 -translate-y-1/2 shadow"
+        class="absolute! top-1/2 right-4 -translate-y-1/2 shadow"
         aria-label="Successivo"
         @click="successivo"
       >
@@ -141,7 +162,11 @@ const apriInNuovaScheda = () => blob.value && openBlob(blob.value);
         >
           <template #icon><ExternalLink /></template>
         </Button>
-        <Button v-if="corrente" label="Scarica" @click="emit('download', corrente)">
+        <Button
+          v-if="corrente"
+          label="Scarica"
+          @click="emit('download', corrente)"
+        >
           <template #icon><Download /></template>
         </Button>
       </div>

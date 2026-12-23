@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { CloudUpload, Times } from "@primeicons/vue";
 import type { DynamicDialogInstance } from "primevue/dynamicdialogoptions";
-import type { FileUploadRemoveEvent, FileUploadSelectEvent } from "primevue/fileupload";
+import type {
+  FileUploadRemoveEvent,
+  FileUploadSelectEvent,
+} from "primevue/fileupload";
 import type { Ref } from "vue";
 import type { DocumentEntity } from "@/services/api-schema";
-import { formatDimensione, iconaFile, useDocumentiPermessi } from "./documenti";
+import { useDocumentiPermessi } from "./documenti";
 
 export type CaricaDocumentiData = {
   entity: DocumentEntity;
@@ -15,7 +18,7 @@ export type CaricaDocumentiData = {
   idTipoDocumento?: number;
 };
 
-const MAX_FILE_SIZE = 10_000_000;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 // Fornito da <DynamicDialog />: dialog.open(..., { data: CaricaDocumentiData })
 const dialogRef = inject<Ref<DynamicDialogInstance>>("dialogRef");
@@ -26,7 +29,9 @@ const { data: tipiDocumento, isPending: isLoadingTipi } = useTipiDocumento();
 
 const tipiConsentiti = computed(() =>
   (tipiDocumento.value ?? []).filter(
-    (t) => canCreate(t.tipo) && (!data.tipi?.length || data.tipi.includes(t.tipo ?? "")),
+    (t) =>
+      canCreate(t.tipo) &&
+      (!data.tipi?.length || data.tipi.includes(t.tipo ?? "")),
   ),
 );
 
@@ -34,7 +39,8 @@ const idTipoDocumento = ref<number | undefined>(data.idTipoDocumento);
 watch(
   tipiConsentiti,
   (tipi) => {
-    if (!tipi.some((t) => t.id === idTipoDocumento.value)) idTipoDocumento.value = tipi[0]?.id;
+    if (!tipi.some((t) => t.id === idTipoDocumento.value))
+      idTipoDocumento.value = tipi[0]?.id;
   },
   { immediate: true },
 );
@@ -57,7 +63,9 @@ const onSubmit = () => {
     {
       onSuccess: () => {
         sendMessageSuccess(
-          files.value.length === 1 ? "Documento caricato" : `${files.value.length} documenti caricati`,
+          files.value.length === 1
+            ? "Documento caricato"
+            : `${files.value.length} documenti caricati`,
         );
         dialogRef?.value.close();
       },
@@ -110,7 +118,10 @@ const onSubmit = () => {
         >
           {{ msg }}
         </Message>
-        <div v-if="selezionati.length" class="flex max-h-72 flex-col overflow-auto">
+        <div
+          v-if="selezionati.length"
+          class="flex max-h-72 flex-col overflow-auto"
+        >
           <div
             v-for="(file, i) of selezionati"
             :key="file.name + file.size"
@@ -122,7 +133,9 @@ const onSubmit = () => {
               class="shrink-0"
             />
             <span class="min-w-0 flex-1 truncate">{{ file.name }}</span>
-            <span class="text-muted-color shrink-0 text-sm">{{ formatDimensione(file.size) }}</span>
+            <span class="text-muted-color shrink-0 text-sm">{{
+              formatDimensione(file.size)
+            }}</span>
             <Button
               iconOnly
               severity="secondary"
@@ -140,14 +153,18 @@ const onSubmit = () => {
       </template>
       <template #empty>
         <div class="text-muted-color flex flex-col items-center gap-2 py-6">
-          <CloudUpload class="!h-10 !w-10" />
+          <CloudUpload class="h-10! w-10!" />
           <span>Trascina qui i file da caricare (max 10 MB ciascuno)</span>
         </div>
       </template>
     </FileUpload>
 
     <div class="flex justify-end gap-2">
-      <Button severity="secondary" :disabled="isUploading" @click="dialogRef?.close()">
+      <Button
+        severity="secondary"
+        :disabled="isUploading"
+        @click="dialogRef?.close()"
+      >
         Annulla
       </Button>
       <Button

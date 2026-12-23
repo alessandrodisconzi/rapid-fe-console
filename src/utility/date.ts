@@ -25,6 +25,9 @@ export const fromDbTimestamp = (s: string): dayjs.Dayjs =>
 export const fromDbDate = (s: string): dayjs.Dayjs =>
   dayjs.tz(s, DATE_FORMAT, TZ);
 
+export const formatDataOra = (data?: string, format?: string) =>
+  data ? dayjs(data).format(format ? format : "DD/MM/YYYY HH:mm") : "";
+
 export const humanizeDuration = (
   d: number,
   format: DurationUnitType,
