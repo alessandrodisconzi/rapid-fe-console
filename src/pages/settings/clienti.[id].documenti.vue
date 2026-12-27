@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowLeft } from "@primeicons/vue";
 import DocumentiViewer from "@/components/documenti/DocumentiViewer.vue";
 import { DocumentEntity } from "@/services/api-schema";
 
@@ -19,24 +18,15 @@ const { data: cliente } = useCliente(clienteId);
     <Card>
       <template #title>
         <div class="flex items-center gap-2">
-          <RouterLink to="/settings/clienti" custom v-slot="{ navigate }">
-            <Button
-              iconOnly
-              severity="secondary"
-              rounded
-              size="small"
-              variant="text"
-              aria-label="Torna ai clienti"
-              @click="navigate"
-            >
-              <ArrowLeft />
-            </Button>
-          </RouterLink>
+          <BackButton fallback="/settings/clienti" label="Torna ai clienti" />
           <div>Documenti {{ cliente?.denominazione }}</div>
         </div>
       </template>
       <template #content>
-        <DocumentiViewer :entity="DocumentEntity.CLIENTE" :entityId="clienteId" />
+        <DocumentiViewer
+          :entity="DocumentEntity.CLIENTE"
+          :entityId="clienteId"
+        />
       </template>
     </Card>
   </div>

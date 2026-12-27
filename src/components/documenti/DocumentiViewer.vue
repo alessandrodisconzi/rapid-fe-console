@@ -28,6 +28,8 @@ const props = withDefaults(
     entityId: number | undefined;
     /** Codici dei tipi da mostrare (TipoDocumento.tipo); assente = tutti */
     tipi?: string[];
+    /** Tipo (TipoDocumento.tipo) preselezionato nel filtro, se ci sono documenti di quel tipo */
+    tipoIniziale?: string;
     /** Nasconde il pulsante di caricamento */
     readonly?: boolean;
     /** Altezza dell'area scrollabile (griglia e tabella) */
@@ -82,6 +84,20 @@ watch(gruppiVisibili, (g) => {
   )
     idTipo.value = null;
 });
+
+// Preselezione: si applica una volta sola, appena arrivano i documenti; poi il filtro è dell'utente
+let tipoInizialeApplicato = false;
+watch(
+  gruppiVisibili,
+  (g) => {
+    if (tipoInizialeApplicato || !props.tipoIniziale || isPending.value) return;
+    tipoInizialeApplicato = true;
+    const id = g.find((x) => x.tipoDocumento?.tipo === props.tipoIniziale)
+      ?.tipoDocumento?.id;
+    if (id != null) idTipo.value = id;
+  },
+  { immediate: true },
+);
 
 const documenti = computed(() => flattenDocumenti(gruppiVisibili.value));
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Eye, Save } from "@primeicons/vue";
+import { Eye, Save } from "@primeicons/vue";
 import TemplateEditor from "@/components/editor/TemplateEditor.vue";
 import { useTemplatePreview } from "@/composable/useTemplatePreview";
 import { TemplateCategoria, type TemplateDto } from "@/services/api-schema";
@@ -103,7 +103,6 @@ const onEnter = (event: KeyboardEvent) => {
   if ((event.target as HTMLElement).tagName === "INPUT") save();
 };
 
-const goBack = () => router.push("/settings/certificati");
 </script>
 
 <template>
@@ -112,17 +111,7 @@ const goBack = () => router.push("/settings/certificati");
       <template #title>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <Button
-              iconOnly
-              severity="secondary"
-              rounded
-              size="small"
-              variant="text"
-              aria-label="Torna ai certificati"
-              @click="goBack"
-            >
-              <ArrowLeft />
-            </Button>
+            <BackButton fallback="/settings/certificati" label="Torna ai certificati" />
             <div>Nuovo certificato</div>
           </div>
           <div class="flex gap-2">

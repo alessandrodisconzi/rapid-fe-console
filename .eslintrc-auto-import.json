@@ -570,6 +570,7 @@
     "useGeneratePassword": true,
     "useGeolocation": true,
     "useGlobalSearch": true,
+    "useGoBack": true,
     "useHealthStatus": true,
     "useI18n": true,
     "useId": true,

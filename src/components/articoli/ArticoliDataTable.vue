@@ -4,8 +4,11 @@ import {
   Clock,
   EllipsisH,
   ExclamationTriangle,
+  FileEdit,
   FilterSlash,
+  Folder,
   ListCheck,
+  PenToSquare,
   Tags,
   Times,
   Trash,
@@ -15,8 +18,10 @@ import type { DataTableSortMeta } from "primevue/datatable";
 import type MenuComponent from "primevue/menu";
 import type { MenuItem } from "primevue/menuitem";
 import type { ArticoloMinimalDto } from "@/services/api-schema";
+import NoteArticoloDialog from "./NoteArticoloDialog.vue";
 import CambioStatoDialog from "./CambioStatoDialog.vue";
 import NuovoCartellinoDialog from "@/components/cartellini/NuovoCartellinoDialog.vue";
+import ModificaArticoloDialog from "./ModificaArticoloDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────
 const emptyFilters = () => ({
@@ -217,6 +222,45 @@ const confermaElimina = (articoli: ArticoloMinimalDto[]) => {
             );
         },
       });
+    },
+  });
+};
+
+const handleEdit = (articolo: ArticoloMinimalDto) => {
+  dialog.open(ModificaArticoloDialog, {
+    data: { articoloId: articolo.id },
+    props: {
+      header: `Modifica articolo: ${articolo.matricola ?? ""}`,
+      modal: true,
+      closable: true,
+      style: { width: "60rem" },
+      breakpoints: { "1024px": "95vw" },
+    },
+  });
+};
+
+const handleDocumenti = (articolo: ArticoloMinimalDto) => {
+  if (articolo.id != null) router.push(`/articoli/${articolo.id}/documenti`);
+};
+
+// Le note operative sono documenti del cliente: scheda Cliente con il filtro già impostato
+const handleNoteOperative = (articolo: ArticoloMinimalDto) => {
+  if (articolo.id == null) return;
+  router.push({
+    path: `/articoli/${articolo.id}/documenti`,
+    query: { tab: "cliente", tipo: "NOTE_OPERATIVE" },
+  });
+};
+
+const handleNote = (articolo: ArticoloMinimalDto) => {
+  dialog.open(NoteArticoloDialog, {
+    data: { articoloId: articolo.id },
+    props: {
+      header: `Note: ${articolo.matricola ?? ""}`,
+      modal: true,
+      closable: true,
+      style: { width: "60rem" },
+      breakpoints: { "1024px": "95vw" },
     },
   });
 };
@@ -450,7 +494,20 @@ function toggleMenu(event: Event, articolo: ArticoloMinimalDto) {
     </Column>
     <Column field="noteOperative" header="Note Operative" sortable>
       <template #body="{ data }">
-        <component :is="data.noteOperative ? Book : undefined" />
+        <Button
+          v-if="data.noteOperative"
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          :disabled="!isAuthorized(Permessi.DOCUMENTI.NOTE_OPERATIVE.READ)"
+          @click="handleNoteOperative(data)"
+          v-tooltip="'Note operative del cliente'"
+          aria-label="Note operative del cliente"
+        >
+          <Book />
+        </Button>
       </template>
     </Column>
     <Column field="checklist" header="Checklist" sortable>
@@ -482,6 +539,40 @@ function toggleMenu(event: Event, articolo: ArticoloMinimalDto) {
     </Column>
     <Column>
       <template #body="{ data }">
+        <Button
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          @click="handleEdit(data)"
+          v-tooltip="'Modifica'"
+        >
+          <PenToSquare></PenToSquare>
+        </Button>
+        <Button
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          @click="handleDocumenti(data)"
+          v-tooltip="'Documenti'"
+        >
+          <Folder></Folder>
+        </Button>
+        <Button
+          v-if="isAuthorized(Permessi.NOTA.READ)"
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          @click="handleNote(data)"
+          v-tooltip="'Note'"
+        >
+          <FileEdit></FileEdit>
+        </Button>
         <Button
           iconOnly
           v-tooltip="'Opzioni'"

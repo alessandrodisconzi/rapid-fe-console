@@ -10,7 +10,6 @@ import {
 } from "@primeicons/vue";
 import { defineStore, acceptHMRUpdate } from "pinia";
 import { ref, shallowRef, computed, type Component } from "vue";
-import type { RouteLocationNormalizedLoadedGeneric } from "vue-router";
 
 interface MenuBase {
   key: string;
@@ -28,12 +27,6 @@ export interface MenuGroup extends MenuBase {
   subItems: MenuLink[];
 }
 export type MenuItem = MenuLink | MenuGroup;
-
-interface PreviousRoute {
-  name: string | symbol | null | undefined;
-  path: string;
-  fullPath: string;
-}
 
 export const isMenuGroup = (item: MenuItem): item is MenuGroup =>
   "subItems" in item;
@@ -131,7 +124,6 @@ export const useAppStore = defineStore(
     const apiVersion = ref<any>(undefined);
     const navigationSidebar = ref(true);
     const showCartellini = ref(false);
-    const previousRoute = ref<PreviousRoute>();
 
     // Getters
     const isDemo = computed(() => demo.value);
@@ -144,14 +136,6 @@ export const useAppStore = defineStore(
 
     const setThemePreset = (value: string) => {
       localStorage.setItem(STORAGE_KEY, value);
-    };
-
-    const setPreviousRoute = (route: RouteLocationNormalizedLoadedGeneric) => {
-      previousRoute.value = {
-        name: route.name,
-        path: route.path,
-        fullPath: route.fullPath,
-      };
     };
 
     const toggleNavigationSidebar = () => {
@@ -189,12 +173,10 @@ export const useAppStore = defineStore(
       apiVersion,
       navigationSidebar,
       showCartellini,
-      previousRoute,
       isDemo,
       getApiVersion,
       setDemo,
       setThemePreset,
-      setPreviousRoute,
       toggleNavigationSidebar,
       // toggleShowCartellini,
       // closeCartellini,

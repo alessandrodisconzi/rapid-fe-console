@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ArrowLeft, Eye, Save } from "@primeicons/vue";
+import { Eye, Save } from "@primeicons/vue";
 import TemplateEditor from "@/components/editor/TemplateEditor.vue";
 import { useTemplatePreview } from "@/composable/useTemplatePreview";
 import type { TemplateDto } from "@/services/api-schema";
 
 // Il punto nel nome del file evita che la pagina venga annidata in certificati.vue
 const route = useRoute("/settings/certificati.[id].modifica");
-const router = useRouter();
 
 const templateId = computed(() => {
   const id = Number(route.params.id);
@@ -84,7 +83,6 @@ useEventListener(window, "keydown", (event) => {
   }
 });
 
-const goBack = () => router.push("/settings/certificati");
 </script>
 
 <template>
@@ -93,17 +91,7 @@ const goBack = () => router.push("/settings/certificati");
       <template #title>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <Button
-              iconOnly
-              severity="secondary"
-              rounded
-              size="small"
-              variant="text"
-              aria-label="Torna ai certificati"
-              @click="goBack"
-            >
-              <ArrowLeft />
-            </Button>
+            <BackButton fallback="/settings/certificati" label="Torna ai certificati" />
             <div>
               Modifica certificato
               <span v-if="template?.codice" class="text-muted-color">

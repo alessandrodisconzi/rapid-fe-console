@@ -13,13 +13,6 @@ const router = createRouter({
 
 setupVersionCheck(router);
 
-router.beforeEach((_to, from) => {
-  const appStore = useAppStore();
-  if (from.name) {
-    appStore.setPreviousRoute(from);
-  }
-});
-
 const isTokenExpired = (token: string) => {
   try {
     const { exp } = jwtDecrypt(token);

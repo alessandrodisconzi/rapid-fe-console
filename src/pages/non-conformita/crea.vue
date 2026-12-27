@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { ArrowLeft } from "@primeicons/vue";
 import NonConformitaForm, {
   type NonConformitaFormValues,
 } from "@/components/non-conformita/NonConformitaForm.vue";
+import { useGoBack } from "@/composable/useGoBack";
 import { DocumentEntity } from "@/services/api-schema";
 
 // L'articolo arriva in query: /non-conformita/crea?articolo=123
 const route = useRoute("/non-conformita/crea");
-const router = useRouter();
 
 const idArticolo = computed(() => {
   const id = Number(route.query.articolo);
@@ -28,8 +27,7 @@ const { mutateAsync: uploadDocumenti, isPending: isUploading } =
 const isSaving = computed(() => isCreating.value || isUploading.value);
 
 // Torna da dove si è arrivati (di solito la tabella articoli)
-const goBack = () =>
-  window.history.state?.back ? router.back() : router.push("/articoli");
+const goBack = useGoBack("/articoli");
 
 const form = useTemplateRef<{ isDirty: boolean }>("form");
 let created = false;
@@ -83,17 +81,7 @@ useEventListener(window, "beforeunload", (event) => {
     <Card class="mx-auto max-w-4xl">
       <template #title>
         <div class="flex flex-wrap items-center gap-2">
-          <Button
-            iconOnly
-            severity="secondary"
-            rounded
-            size="small"
-            variant="text"
-            aria-label="Indietro"
-            @click="goBack"
-          >
-            <ArrowLeft />
-          </Button>
+          <BackButton fallback="/articoli" label="Indietro" />
           <div>
             Nuova non conformità
             <span v-if="articolo" class="text-muted-color">

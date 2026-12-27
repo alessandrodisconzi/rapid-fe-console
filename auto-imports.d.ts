@@ -503,6 +503,7 @@ declare global {
   const useGeolocation: typeof import('@vueuse/core').useGeolocation
   const useGlobalSearch: typeof import('./src/queries/system.queries').useGlobalSearch
   const useGlobalStore: typeof import("./src/utility/stores/app").useGlobalStore
+  const useGoBack: typeof import('./src/composable/useGoBack').useGoBack
   const useHealthStatus: typeof import('./src/queries/system.queries').useHealthStatus
   const useI18n: typeof import('vue-i18n').useI18n
   const useId: typeof import('vue').useId
@@ -1210,6 +1211,7 @@ declare module 'vue' {
     readonly useGeneratePassword: UnwrapRef<typeof import('./src/queries/system.queries')['useGeneratePassword']>
     readonly useGeolocation: UnwrapRef<typeof import('@vueuse/core')['useGeolocation']>
     readonly useGlobalSearch: UnwrapRef<typeof import('./src/queries/system.queries')['useGlobalSearch']>
+    readonly useGoBack: UnwrapRef<typeof import('./src/composable/useGoBack')['useGoBack']>
     readonly useHealthStatus: UnwrapRef<typeof import('./src/queries/system.queries')['useHealthStatus']>
     readonly useI18n: UnwrapRef<typeof import('vue-i18n')['useI18n']>
     readonly useId: UnwrapRef<typeof import('vue')['useId']>

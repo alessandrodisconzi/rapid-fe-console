@@ -1,14 +1,11 @@
 <script setup>
-import ArrowLeft from "@primeicons/vue/arrow-left";
-// import { useRouter } from "vue-router";
-
-// const router = useRouter();
+// Si arriva qui da un redirect del router: indietro torna alla pagina di prima
 </script>
 <template>
   <div class="page-error">
     <h1 class="code">403</h1>
     <h2>Vietato!</h2>
-    <RouterLink to="/diario"><ArrowLeft :size="14" /> Indietro</RouterLink>
+    <BackButton fallback="/" label="Indietro" showLabel />
   </div>
 </template>
 <style scoped>

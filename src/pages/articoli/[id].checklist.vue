@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  ArrowLeft,
   ExclamationTriangle,
   Print,
   Save,
@@ -14,7 +13,6 @@ import { checklistTipo } from "@/components/checklists/checklists";
 import { saveBlob } from "@/services/_shared/download";
 
 const route = useRoute("/articoli/[id].checklist");
-const router = useRouter();
 
 const idArticolo = computed(() => {
   const id = Number(route.params.id);
@@ -179,7 +177,6 @@ useEventListener(window, "keydown", (event) => {
   }
 });
 
-const goBack = () => router.push("/articoli");
 </script>
 
 <template>
@@ -188,17 +185,7 @@ const goBack = () => router.push("/articoli");
       <template #title>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <Button
-              iconOnly
-              severity="secondary"
-              rounded
-              size="small"
-              variant="text"
-              aria-label="Torna agli articoli"
-              @click="goBack"
-            >
-              <ArrowLeft />
-            </Button>
+            <BackButton fallback="/articoli" label="Torna agli articoli" />
             <div>
               Checklist
               <span v-if="articolo" class="text-muted-color">

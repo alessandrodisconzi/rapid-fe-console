@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Save, Undo } from "@primeicons/vue";
+import { Save, Undo } from "@primeicons/vue";
 import ChecklistDomandeEditor from "@/components/checklists/ChecklistDomandeEditor.vue";
 import {
   toChecklistDomandaDraft,
@@ -10,7 +10,6 @@ import type { ChecklistDomandaDto } from "@/services/api-schema";
 
 // Il punto nel nome del file evita che la pagina venga annidata in checklists.vue
 const route = useRoute("/settings/checklists.[id].modifica");
-const router = useRouter();
 
 const checklistId = computed(() => {
   const id = Number(route.params.id);
@@ -104,7 +103,6 @@ useEventListener(window, "keydown", (event) => {
   }
 });
 
-const goBack = () => router.push("/settings/checklists");
 </script>
 
 <template>
@@ -113,17 +111,7 @@ const goBack = () => router.push("/settings/checklists");
       <template #title>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <Button
-              iconOnly
-              severity="secondary"
-              rounded
-              size="small"
-              variant="text"
-              aria-label="Torna alle checklist"
-              @click="goBack"
-            >
-              <ArrowLeft />
-            </Button>
+            <BackButton fallback="/settings/checklists" label="Torna alle checklist" />
             <div>
               Modifica checklist
               <span v-if="template" class="text-muted-color">

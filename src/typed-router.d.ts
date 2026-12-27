@@ -66,6 +66,13 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/articoli/[id].documenti': RouteRecordInfo<
+      '/articoli/[id].documenti',
+      '/articoli/:id/documenti',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/cartellini/': RouteRecordInfo<
       '/cartellini/',
       '/cartellini',
@@ -289,6 +296,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/articoli/[id].checklist.vue': {
       routes:
         | '/articoli/[id].checklist'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/articoli/[id].documenti.vue': {
+      routes:
+        | '/articoli/[id].documenti'
       views:
         | never
       pathParamNames:

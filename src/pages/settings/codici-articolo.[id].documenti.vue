@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowLeft } from "@primeicons/vue";
 import DocumentiViewer from "@/components/documenti/DocumentiViewer.vue";
 import { DocumentEntity } from "@/services/api-schema";
 
@@ -19,19 +18,7 @@ const { data: codiceArticolo } = useCodiceArticolo(codiceArticoloId);
     <Card>
       <template #title>
         <div class="flex items-center gap-2">
-          <RouterLink to="/settings/codici-articolo" custom v-slot="{ navigate }">
-            <Button
-              iconOnly
-              severity="secondary"
-              rounded
-              size="small"
-              variant="text"
-              aria-label="Torna ai codici articolo"
-              @click="navigate"
-            >
-              <ArrowLeft />
-            </Button>
-          </RouterLink>
+          <BackButton fallback="/settings/codici-articolo" label="Torna ai codici articolo" />
           <div>Documenti {{ codiceArticolo?.codice }}</div>
         </div>
       </template>
