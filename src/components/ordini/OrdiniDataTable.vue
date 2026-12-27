@@ -1,8 +1,20 @@
 <script setup lang="ts">
 import { useInfiniteScroll } from "@vueuse/core";
 import type { DataTableSortMeta } from "primevue/datatable";
-import type { ClienteDto, OrdineDto } from "@/services/api-schema";
-import { FilterSlash } from "@primeicons/vue";
+import type {
+  ClienteDto,
+  OrdineDto,
+  OrdineMinimalDto,
+} from "@/services/api-schema";
+import {
+  ExclamationTriangle,
+  FilterSlash,
+  PenToSquare,
+  Tags,
+  Trash,
+} from "@primeicons/vue";
+import CambioStatoOrdineDialog from "./CambioStatoOrdineDialog.vue";
+import ModificaOrdineDialog from "./ModificaOrdineDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────
 const emptyFilters = () => ({
@@ -78,6 +90,67 @@ useInfiniteScroll(
     canLoadMore: () => !!hasNextPage.value,
   },
 );
+
+// ── Azioni ──────────────────────────────────────────────────────────────
+// Non esistono permessi specifici per gli ordini: valgono quelli degli articoli
+const { isAuthorized } = useAuthorization();
+const { isAdmin } = useAuthentication();
+const dialog = useDialog();
+const confirm = useConfirm();
+
+// Un ordine evaso può essere modificato solo da un amministratore
+const isBloccato = (ordine: OrdineMinimalDto) =>
+  ordine.stato === "EVASO" && !isAdmin.value;
+
+const handleEdit = (ordine: OrdineMinimalDto) => {
+  dialog.open(ModificaOrdineDialog, {
+    data: { ordineId: ordine.id },
+    props: {
+      header: `Modifica ordine: ${ordine.numeroOrdine ?? ""}`,
+      modal: true,
+      closable: true,
+      style: { width: "60rem" },
+      breakpoints: { "1024px": "95vw" },
+    },
+  });
+};
+
+const handleCambioStato = (ordine: OrdineMinimalDto) => {
+  dialog.open(CambioStatoOrdineDialog, {
+    data: { ordine },
+    props: {
+      header: `Cambio stato: ${ordine.numeroOrdine ?? ""}`,
+      modal: true,
+      closable: true,
+      style: { width: "30rem" },
+      breakpoints: { "640px": "95vw" },
+    },
+  });
+};
+
+const CONFIRM_GROUP = "elimina-ordine";
+const daEliminare = ref<OrdineMinimalDto>();
+
+const { mutate: deleteOrdine } = useDeleteOrdine();
+const handleElimina = (ordine: OrdineMinimalDto) => {
+  daEliminare.value = ordine;
+  confirm.require({
+    group: CONFIRM_GROUP,
+    header: "Elimina ordine",
+    // Il testo vero è nello slot #message
+    message: "",
+    rejectProps: { label: "Annulla", severity: "secondary", outlined: true },
+    acceptProps: { label: "Elimina", severity: "danger" },
+    // Su un'azione irreversibile Invio non deve confermare
+    defaultFocus: "reject",
+    accept: () => {
+      if (ordine.id == null) return;
+      deleteOrdine(ordine.id, {
+        onSuccess: () => sendMessageSuccess("Ordine cancellato"),
+      });
+    },
+  });
+};
 </script>
 <template>
   <DataTable
@@ -215,6 +288,49 @@ useInfiniteScroll(
         />
       </template>
     </Column>
+    <Column bodyClass="whitespace-nowrap">
+      <template #body="{ data }">
+        <Button
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          @click="handleEdit(data)"
+          v-tooltip="'Modifica'"
+          aria-label="Modifica"
+        >
+          <PenToSquare />
+        </Button>
+        <Button
+          v-if="isAuthorized(Permessi.ARTICOLO.UPDATE)"
+          iconOnly
+          severity="secondary"
+          rounded
+          size="small"
+          variant="text"
+          :disabled="isBloccato(data)"
+          @click="handleCambioStato(data)"
+          v-tooltip="'Cambio stato'"
+          aria-label="Cambio stato"
+        >
+          <Tags />
+        </Button>
+        <Button
+          v-if="isAuthorized(Permessi.ARTICOLO.DELETE)"
+          iconOnly
+          severity="danger"
+          rounded
+          size="small"
+          variant="text"
+          @click="handleElimina(data)"
+          v-tooltip="'Elimina'"
+          aria-label="Elimina"
+        >
+          <Trash />
+        </Button>
+      </template>
+    </Column>
     <template #footer>
       <div class="text-sm text-muted-color">
         <span v-if="isFetchingNextPage">Caricamento…</span>
@@ -225,5 +341,23 @@ useInfiniteScroll(
       </div>
     </template>
   </DataTable>
+  <ConfirmDialog :group="CONFIRM_GROUP" class="w-120 max-w-[95vw]">
+    <template #message>
+      <div class="flex gap-4">
+        <ExclamationTriangle class="shrink-0 text-red-500 text-2xl" />
+        <div class="flex flex-col gap-2">
+          <p>
+            Vuoi eliminare l'ordine
+            <strong>{{ daEliminare?.numeroOrdine }}</strong
+            >?
+          </p>
+          <p class="text-sm">
+            Verranno eliminati anche <strong>tutti i suoi articoli</strong> e i
+            documenti collegati. L'operazione non può essere annullata.
+          </p>
+        </div>
+      </div>
+    </template>
+  </ConfirmDialog>
 </template>
 <style scoped></style>

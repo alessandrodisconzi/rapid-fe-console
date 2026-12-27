@@ -1,147 +1,67 @@
-// Override temporaneo di API ordini GIÀ esistenti, per avere in risposta i
-// campi non ancora restituiti dal backend (vedi DraftSchemas in api-schema.draft.ts).
-import { delay } from "msw";
-import type { ClienteDto, OrdineDto } from "@/services/api-schema";
+// Arricchimento temporaneo di `POST /api/v1/ordini` (API reale): la ricerca la
+// esegue il backend, qui si aggiungono solo i campi non ancora restituiti
+// (vedi DraftSchemas in api-schema.draft.ts). Il resto degli endpoint degli
+// ordini, dettaglio compreso, va direttamente al backend.
+import { bypass } from "msw";
+import { Faker, base, it } from "@faker-js/faker";
+import type { components } from "@/services/api-schema";
 import type { DraftSchemas } from "@/services/api-schema.draft";
 import { http } from "../http";
-import { faker, many, paginate } from "../utils";
 
-type OrdineMinimal = DraftSchemas["OrdineMinimalDTO"];
+type OrdineReale = components["schemas"]["OrdineMinimalDTO"];
+type PaginaReale = components["schemas"]["CustomPagedModelOrdineMinimalDTO"];
+type Ordine = DraftSchemas["OrdineMinimalDTO"];
 
-/** Ordine completo (risposta del dettaglio) + campi aggiuntivi in bozza. */
-type Ordine = OrdineDto &
-  Pick<OrdineMinimal, "articoliEvasi" | "articoliTotali"> & { id: number };
+/** Campi che il backend non conosce: non può usarli per ordinare. */
+const CAMPI_BOZZA = ["codiceArticolo", "articoliEvasi", "articoliTotali", "progress"];
 
-// Stessi valori di StatoOrdineUI (src/utility/stati.ts)
-const STATI = ["INSERITO", "IN_LAVORAZIONE", "SOSPESO", "EVADIBILE", "EVASO"] as const;
-
-/** Le date degli ordini sono `format: date` → "YYYY-MM-DD". */
-const day = (d: Date) => d.toISOString().slice(0, 10);
-
-const clienti = many<ClienteDto>(10, (id) => ({
-  id,
-  codice: `CL${String(id).padStart(4, "0")}`,
-  denominazione: faker.company.name(),
-  partitaIva: faker.string.numeric(11),
-  email: faker.internet.email().toLowerCase(),
-}));
-
-const ordini = many<Ordine>(57, (id) => {
-  const stato = faker.helpers.arrayElement(STATI);
-  const articoliTotali = faker.number.int({ min: 1, max: 20 });
+/**
+ * Faker dedicato, seminato con l'id: lo stesso ordine ha sempre gli stessi dati,
+ * in qualunque pagina o ricerca compaia. I campi già presenti nella risposta
+ * reale hanno la precedenza su quelli fake.
+ */
+const arricchisci = (ordine: OrdineReale): Ordine => {
+  const f = new Faker({ locale: [it, base], seed: ordine.id ?? 0 });
+  const articoliTotali = f.number.int({ min: 1, max: 20 });
   const articoliEvasi =
-    stato === "EVASO"
+    ordine.stato === "EVASO"
       ? articoliTotali
-      : stato === "INSERITO"
+      : ordine.stato === "INSERITO"
         ? 0
-        : faker.number.int({ min: 0, max: articoliTotali - 1 });
-
-  const dataOrdine = faker.date.past({ years: 2 });
-  const dataConsegnaRichiesta = faker.date.soon({ days: 60, refDate: dataOrdine });
-  const cliente = faker.helpers.arrayElement(clienti);
+        : f.number.int({ min: 0, max: articoliTotali - 1 });
 
   return {
-    id,
-    numeroOrdine: `ORD-${faker.string.numeric(8)}`,
-    rifOrdineCliente: faker.string.alphanumeric({ length: 10, casing: "upper" }),
-
-    dataOrdine: day(dataOrdine),
-    dataConsegnaRichiesta: day(dataConsegnaRichiesta),
-    dataConsegnaStimata: faker.helpers.maybe(() =>
-      day(faker.date.soon({ days: 30, refDate: dataConsegnaRichiesta })),
-    ),
-    dataConsegnaEffettiva:
-      stato === "EVASO"
-        ? day(faker.date.soon({ days: 30, refDate: dataConsegnaRichiesta }))
-        : undefined,
-    dataConsegnaMassima: faker.helpers.maybe(() =>
-      day(faker.date.soon({ days: 90, refDate: dataConsegnaRichiesta })),
-    ),
-
-    stato,
-    cliente,
-    codiceArticolo: {
-      id,
-      codice: faker.commerce.isbn(),
-      descrizione: faker.commerce.productName(),
-      cliente,
-    },
-    articoli: articoliTotali,
-    documenti: faker.number.int({ min: 0, max: 5 }),
+    codiceArticolo: f.commerce.isbn(),
     articoliEvasi,
     articoliTotali,
+    ...ordine,
   };
-});
-
-/** Forma della lista: cliente e codice articolo appiattiti a stringa. */
-const toMinimal = ({
-  cliente,
-  codiceArticolo,
-  articoli: _articoli,
-  documenti: _documenti,
-  ...ordine
-}: Ordine): OrdineMinimal => ({
-  ...ordine,
-  cliente: cliente?.denominazione,
-  codiceArticolo: codiceArticolo?.codice,
-});
-
-const contains = (value: string | undefined, search: string | undefined) =>
-  !search || (value ?? "").toLowerCase().includes(search.toLowerCase());
-
-/** Il body della ricerca è un OrdineDTO: filtra solo sui campi valorizzati. */
-const matches = (o: Ordine, f: OrdineDto) =>
-  contains(o.numeroOrdine, f.numeroOrdine) &&
-  contains(o.rifOrdineCliente, f.rifOrdineCliente) &&
-  (!f.cliente?.id || o.cliente?.id === f.cliente.id) &&
-  (!f.stato || o.stato === f.stato) &&
-  (!f.dataOrdine || o.dataOrdine === f.dataOrdine);
+};
 
 export const ordiniHandlers = [
-  http.post("/api/v1/ordini", async ({ request, query, response }) => {
-    await delay();
-    const filter = await request.json();
-    const filtered = ordini.filter((o) => matches(o, filter)).map(toMinimal);
+  http.post("/api/v1/ordini", async ({ request, response }) => {
+    const url = new URL(request.url);
+    const sort = url.searchParams.getAll("sort");
+    url.searchParams.delete("sort");
+    for (const s of sort) {
+      if (!CAMPI_BOZZA.includes(s.split(",")[0])) url.searchParams.append("sort", s);
+    }
 
-    return response(200).json({
-      ...paginate(filtered, query),
-      tableName: "ordini",
-      headers: [
-        "id",
-        "numeroOrdine",
-        "rifOrdineCliente",
-        "cliente",
-        "codiceArticolo",
-        "dataOrdine",
-        "dataConsegnaRichiesta",
-        "dataConsegnaStimata",
-        "dataConsegnaEffettiva",
-        "dataConsegnaMassima",
-        "stato",
-        "articoliEvasi",
-        "articoliTotali",
-      ],
-      displayedHeaders: [
-        "numeroOrdine",
-        "cliente",
-        "dataOrdine",
-        "dataConsegnaRichiesta",
-        "stato",
-      ],
-    });
-  }),
-
-  http.get("/api/v1/ordini/{id}", async ({ params, response }) => {
-    await delay();
-    const ordine = ordini.find((o) => o.id === Number(params.id));
-    if (ordine) return response(200).json(ordine);
-
-    // Il 404 reale è application/problem+json (ProblemDetail), non tipizzabile con .json()
-    return response.untyped(
-      Response.json(
-        { title: "Not Found", status: 404, detail: `Ordine ${params.id} non trovato` },
-        { status: 404, headers: { "Content-Type": "application/problem+json" } },
-      ),
+    // `bypass` evita che la richiesta venga intercettata di nuovo da questo handler
+    const reale = await fetch(
+      bypass(url, {
+        method: "POST",
+        headers: request.headers,
+        body: await request.text(),
+      }),
     );
+    // Errori (401, 500, ...) restituiti così come sono
+    if (!reale.ok) return response.untyped(reale);
+
+    const pagina = (await reale.json()) as PaginaReale;
+    return response(200).json({
+      ...pagina,
+      content: pagina.content?.map(arricchisci),
+    });
   }),
 ];

@@ -379,6 +379,7 @@ declare global {
   const useCausaliDraft: typeof import('./src/composable/useCausaliDraft').useCausaliDraft
   const useCausaliNc: typeof import('./src/queries/causali-nc.queries').useCausaliNc
   const useChangeStatoArticoli: typeof import('./src/queries/articoli.queries').useChangeStatoArticoli
+  const useChangeStatoOrdine: typeof import('./src/queries/ordini.queries').useChangeStatoOrdine
   const useChecklistArticolo: typeof import('./src/queries/checklist.queries').useChecklistArticolo
   const useChecklistDomandeByCliente: typeof import('./src/queries/checklist.queries').useChecklistDomandeByCliente
   const useChecklistDomandeByTemplate: typeof import('./src/queries/checklist.queries').useChecklistDomandeByTemplate
@@ -568,6 +569,7 @@ declare global {
   const useParallax: typeof import('@vueuse/core').useParallax
   const useParentElement: typeof import('@vueuse/core').useParentElement
   const usePasswordRules: typeof import('./src/queries/system.queries').usePasswordRules
+  const usePatchArticoli: typeof import('./src/queries/articoli.queries').usePatchArticoli
   const usePatchArticolo: typeof import('./src/queries/articoli.queries').usePatchArticolo
   const usePatchCartellino: typeof import('./src/queries/cartellini.queries').usePatchCartellino
   const usePatchTemplate: typeof import('./src/queries/templates.queries').usePatchTemplate
@@ -1098,6 +1100,7 @@ declare module 'vue' {
     readonly useCausaliDraft: UnwrapRef<typeof import('./src/composable/useCausaliDraft')['useCausaliDraft']>
     readonly useCausaliNc: UnwrapRef<typeof import('./src/queries/causali-nc.queries')['useCausaliNc']>
     readonly useChangeStatoArticoli: UnwrapRef<typeof import('./src/queries/articoli.queries')['useChangeStatoArticoli']>
+    readonly useChangeStatoOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useChangeStatoOrdine']>
     readonly useChecklistArticolo: UnwrapRef<typeof import('./src/queries/checklist.queries')['useChecklistArticolo']>
     readonly useChecklistDomandeByCliente: UnwrapRef<typeof import('./src/queries/checklist.queries')['useChecklistDomandeByCliente']>
     readonly useChecklistDomandeByTemplate: UnwrapRef<typeof import('./src/queries/checklist.queries')['useChecklistDomandeByTemplate']>
@@ -1271,6 +1274,7 @@ declare module 'vue' {
     readonly useParallax: UnwrapRef<typeof import('@vueuse/core')['useParallax']>
     readonly useParentElement: UnwrapRef<typeof import('@vueuse/core')['useParentElement']>
     readonly usePasswordRules: UnwrapRef<typeof import('./src/queries/system.queries')['usePasswordRules']>
+    readonly usePatchArticoli: UnwrapRef<typeof import('./src/queries/articoli.queries')['usePatchArticoli']>
     readonly usePatchArticolo: UnwrapRef<typeof import('./src/queries/articoli.queries')['usePatchArticolo']>
     readonly usePatchCartellino: UnwrapRef<typeof import('./src/queries/cartellini.queries')['usePatchCartellino']>
     readonly usePatchTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['usePatchTemplate']>

@@ -22,6 +22,7 @@ import NoteArticoloDialog from "./NoteArticoloDialog.vue";
 import CambioStatoDialog from "./CambioStatoDialog.vue";
 import NuovoCartellinoDialog from "@/components/cartellini/NuovoCartellinoDialog.vue";
 import ModificaArticoloDialog from "./ModificaArticoloDialog.vue";
+import ModificaMassivaDialog from "./ModificaMassivaDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────
 const emptyFilters = () => ({
@@ -134,6 +135,8 @@ type Azione = {
   label: string;
   icon: Component;
   massiva: boolean;
+  /** Fuori dal menu della riga (dove c'è già un pulsante dedicato) */
+  soloMassiva?: boolean;
   danger?: boolean;
   visible: () => boolean;
   disabled?: (articoli: ArticoloMinimalDto[]) => boolean;
@@ -159,6 +162,25 @@ const apriCambioStato = (articoli: ArticoloMinimalDto[]) => {
       closable: true,
       style: { width: "30rem" },
       breakpoints: { "640px": "95vw" },
+    },
+    onClose: (opt) => {
+      if (opt?.data?.saved) clearSelection();
+    },
+  });
+};
+
+const apriModificaMassiva = (articoli: ArticoloMinimalDto[]) => {
+  dialog.open(ModificaMassivaDialog, {
+    data: { articoli },
+    props: {
+      header:
+        articoli.length === 1
+          ? `Modifica articolo: ${articoli[0]?.matricola ?? ""}`
+          : `Modifica ${articoli.length} articoli`,
+      modal: true,
+      closable: true,
+      style: { width: "50rem" },
+      breakpoints: { "1024px": "95vw" },
     },
     onClose: (opt) => {
       if (opt?.data?.saved) clearSelection();
@@ -208,17 +230,17 @@ const confermaElimina = (articoli: ArticoloMinimalDto[]) => {
     accept: () => {
       const ids = articoli.map((a) => a.id).filter((id) => id != null);
       deleteArticoli(ids, {
-        onSuccess: ({ eliminati, falliti }) => {
+        onSuccess: ({ riusciti, falliti }) => {
           clearSelection();
           if (falliti > 0)
             sendMessageWarning(
-              `${eliminati} articoli cancellati, ${falliti} non cancellati`,
+              `${riusciti} articoli cancellati, ${falliti} non cancellati`,
             );
           else
             sendMessageSuccess(
-              eliminati === 1
+              riusciti === 1
                 ? "Articolo cancellato"
-                : `${eliminati} articoli cancellati`,
+                : `${riusciti} articoli cancellati`,
             );
         },
       });
@@ -265,7 +287,27 @@ const handleNote = (articolo: ArticoloMinimalDto) => {
   });
 };
 
+// Un articolo evaso può essere modificato solo da un amministratore
+const conEvasiBloccati = (articoli: ArticoloMinimalDto[]) =>
+  !isAdmin.value && articoli.some((a) => a.stato === StatoArticolo.EVASO);
+
 const azioni: Azione[] = [
+  {
+    label: "Modifica",
+    icon: PenToSquare,
+    massiva: true,
+    soloMassiva: true,
+    visible: () =>
+      [
+        Permessi.ARTICOLO.UPDATE,
+        Permessi.ARTICOLO.DATA_CONSEGNA.RICHIESTA.UPDATE,
+        Permessi.ARTICOLO.DATA_CONSEGNA.STIMATA.UPDATE,
+      ].some((p) => isAuthorized(p)) ||
+      (isAuthorized(Permessi.ARTICOLO.DATA_CONSEGNA.MASSIMA.READ) &&
+        isAuthorized(Permessi.ARTICOLO.DATA_CONSEGNA.MASSIMA.UPDATE)),
+    disabled: conEvasiBloccati,
+    run: apriModificaMassiva,
+  },
   {
     label: "Aggiungi cartellino",
     icon: Clock,
@@ -292,9 +334,7 @@ const azioni: Azione[] = [
     icon: Tags,
     massiva: true,
     visible: () => isAuthorized(Permessi.ARTICOLO.UPDATE),
-    // Un articolo evaso può essere modificato solo da un amministratore
-    disabled: (articoli) =>
-      !isAdmin.value && articoli.some((a) => a.stato === StatoArticolo.EVASO),
+    disabled: conEvasiBloccati,
     run: apriCambioStato,
   },
   {
@@ -329,7 +369,7 @@ const menuItems = ref<MenuItem[]>([]);
 
 function toggleMenu(event: Event, articolo: ArticoloMinimalDto) {
   menuItems.value = azioni
-    .filter((a) => a.visible())
+    .filter((a) => !a.soloMassiva && a.visible())
     .map((a) => ({
       label: a.label,
       icon: a.icon,

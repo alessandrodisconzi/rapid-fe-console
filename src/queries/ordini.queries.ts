@@ -97,6 +97,20 @@ export const useUpdateOrdine = () =>
     ordiniAndArticoli,
   );
 
+/**
+ * Cambio di stato: il backend ha solo il PUT, che sostituisce tutto l'ordine.
+ * Si rilegge quindi il dettaglio aggiornato e se ne cambia solo lo stato.
+ */
+export const useChangeStatoOrdine = () =>
+  useApiMutation(
+    async (v: { id: number; stato: string }) => {
+      const ordine = await ordiniService.findById(v.id);
+      return ordiniService.update(v.id, { ...ordine, stato: v.stato });
+    },
+    "Errore nel cambio di stato dell'ordine",
+    ordiniAndArticoli,
+  );
+
 export const useDeleteOrdine = () =>
   useApiMutation(
     ordiniService.remove,

@@ -248,22 +248,34 @@ export const useDeleteArticolo = () =>
   );
 
 /**
- * Cancellazione di più articoli. Il backend non ha un endpoint bulk: una chiamata per id,
+ * Il backend non ha endpoint bulk per modifica e cancellazione: una chiamata per id,
  * con un solo errore (globale) se falliscono tutte e il conteggio dei falliti altrimenti.
  */
+const perOgniId = async (
+  ids: number[],
+  fn: (id: number) => Promise<unknown>,
+) => {
+  const results = await Promise.allSettled(ids.map(fn));
+  const falliti = results.filter(
+    (r): r is PromiseRejectedResult => r.status === "rejected",
+  );
+  if (falliti.length > 0 && falliti.length === ids.length)
+    throw falliti[0]!.reason;
+  return { riusciti: ids.length - falliti.length, falliti: falliti.length };
+};
+
+/** Stesse modifiche su più articoli: il PATCH lascia invariati i campi assenti. */
+export const usePatchArticoli = () =>
+  useApiMutation(
+    (v: { ids: number[]; body: ArticoloDto }) =>
+      perOgniId(v.ids, (id) => articoliService.patch(id, v.body)),
+    "Errore nell'aggiornamento degli articoli",
+    articoliAndOrdini,
+  );
+
 export const useDeleteArticoli = () =>
   useApiMutation(
-    async (ids: number[]) => {
-      const results = await Promise.allSettled(
-        ids.map((id) => articoliService.remove(id)),
-      );
-      const falliti = results.filter(
-        (r): r is PromiseRejectedResult => r.status === "rejected",
-      );
-      if (falliti.length > 0 && falliti.length === ids.length)
-        throw falliti[0]!.reason;
-      return { eliminati: ids.length - falliti.length, falliti: falliti.length };
-    },
+    (ids: number[]) => perOgniId(ids, (id) => articoliService.remove(id)),
     "Errore nella cancellazione degli articoli",
     articoliAndOrdini,
   );
