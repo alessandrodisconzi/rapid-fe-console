@@ -34,6 +34,23 @@ export function useApiMutation<TData, TVars>(
   });
 }
 
+/**
+ * Azioni su più elementi senza endpoint bulk nel backend: una chiamata per id,
+ * con un solo errore (globale) se falliscono tutte e il conteggio dei falliti altrimenti.
+ */
+export const perOgniId = async (
+  ids: number[],
+  fn: (id: number) => Promise<unknown>,
+) => {
+  const results = await Promise.allSettled(ids.map(fn));
+  const falliti = results.filter(
+    (r): r is PromiseRejectedResult => r.status === "rejected",
+  );
+  if (falliti.length > 0 && falliti.length === ids.length)
+    throw falliti[0]!.reason;
+  return { riusciti: ids.length - falliti.length, falliti: falliti.length };
+};
+
 /** Debounce di default per le query legate a un campo di testo. */
 export const DEFAULT_DEBOUNCE_MS = 300;
 

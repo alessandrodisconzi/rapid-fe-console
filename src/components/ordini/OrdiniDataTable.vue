@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useInfiniteScroll } from "@vueuse/core";
+import type { Component } from "vue";
 import type { DataTableSortMeta } from "primevue/datatable";
 import type {
   ClienteDto,
@@ -11,9 +12,11 @@ import {
   FilterSlash,
   PenToSquare,
   Tags,
+  Times,
   Trash,
 } from "@primeicons/vue";
 import CambioStatoOrdineDialog from "./CambioStatoOrdineDialog.vue";
+import ModificaMassivaOrdineDialog from "./ModificaMassivaOrdineDialog.vue";
 import ModificaOrdineDialog from "./ModificaOrdineDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────
@@ -91,7 +94,26 @@ useInfiniteScroll(
   },
 );
 
+// ── Selezione ───────────────────────────────────────────────────────────
+// Con lo scroll infinito "seleziona tutto" prende solo le righe già caricate
+const selection = ref<OrdineMinimalDto[]>([]);
+const clearSelection = () => (selection.value = []);
+
+// Cambiati filtri o ordinamento, la selezione potrebbe contenere righe non più visibili
+watch([sort, filter], clearSelection);
+
 // ── Azioni ──────────────────────────────────────────────────────────────
+// Azioni massive della barra; cambio stato ed elimina sono le stesse funzioni
+// dei pulsanti della riga, chiamate con la sola riga.
+type Azione = {
+  label: string;
+  icon: Component;
+  danger?: boolean;
+  visible: () => boolean;
+  disabled?: (ordini: OrdineMinimalDto[]) => boolean;
+  run: (ordini: OrdineMinimalDto[]) => void;
+};
+
 // Non esistono permessi specifici per gli ordini: valgono quelli degli articoli
 const { isAuthorized } = useAuthorization();
 const { isAdmin } = useAuthentication();
@@ -99,8 +121,8 @@ const dialog = useDialog();
 const confirm = useConfirm();
 
 // Un ordine evaso può essere modificato solo da un amministratore
-const isBloccato = (ordine: OrdineMinimalDto) =>
-  ordine.stato === "EVASO" && !isAdmin.value;
+const conEvasiBloccati = (ordini: OrdineMinimalDto[]) =>
+  !isAdmin.value && ordini.some((o) => o.stato === "EVASO");
 
 const handleEdit = (ordine: OrdineMinimalDto) => {
   dialog.open(ModificaOrdineDialog, {
@@ -115,47 +137,120 @@ const handleEdit = (ordine: OrdineMinimalDto) => {
   });
 };
 
-const handleCambioStato = (ordine: OrdineMinimalDto) => {
-  dialog.open(CambioStatoOrdineDialog, {
-    data: { ordine },
+const apriModificaMassiva = (ordini: OrdineMinimalDto[]) => {
+  dialog.open(ModificaMassivaOrdineDialog, {
+    data: { ordini },
     props: {
-      header: `Cambio stato: ${ordine.numeroOrdine ?? ""}`,
+      header:
+        ordini.length === 1
+          ? `Modifica ordine: ${ordini[0]?.numeroOrdine ?? ""}`
+          : `Modifica ${ordini.length} ordini`,
+      modal: true,
+      closable: true,
+      style: { width: "50rem" },
+      breakpoints: { "1024px": "95vw" },
+    },
+    onClose: (opt) => {
+      if (opt?.data?.saved) clearSelection();
+    },
+  });
+};
+
+const apriCambioStato = (ordini: OrdineMinimalDto[]) => {
+  dialog.open(CambioStatoOrdineDialog, {
+    data: { ordini },
+    props: {
+      header:
+        ordini.length === 1
+          ? `Cambio stato: ${ordini[0]?.numeroOrdine ?? ""}`
+          : `Cambio stato di ${ordini.length} ordini`,
       modal: true,
       closable: true,
       style: { width: "30rem" },
       breakpoints: { "640px": "95vw" },
     },
+    onClose: (opt) => {
+      if (opt?.data?.saved) clearSelection();
+    },
   });
 };
 
-const CONFIRM_GROUP = "elimina-ordine";
-const daEliminare = ref<OrdineMinimalDto>();
+const CONFIRM_GROUP = "elimina-ordini";
+const daEliminare = ref<OrdineMinimalDto[]>([]);
 
-const { mutate: deleteOrdine } = useDeleteOrdine();
-const handleElimina = (ordine: OrdineMinimalDto) => {
-  daEliminare.value = ordine;
+const { mutate: deleteOrdini } = useDeleteOrdini();
+const confermaElimina = (ordini: OrdineMinimalDto[]) => {
+  daEliminare.value = ordini;
   confirm.require({
     group: CONFIRM_GROUP,
-    header: "Elimina ordine",
-    // Il testo vero è nello slot #message
+    header:
+      ordini.length === 1 ? "Elimina ordine" : `Elimina ${ordini.length} ordini`,
+    // Il testo vero è nello slot #message, che elenca i numeri d'ordine
     message: "",
     rejectProps: { label: "Annulla", severity: "secondary", outlined: true },
     acceptProps: { label: "Elimina", severity: "danger" },
     // Su un'azione irreversibile Invio non deve confermare
     defaultFocus: "reject",
     accept: () => {
-      if (ordine.id == null) return;
-      deleteOrdine(ordine.id, {
-        onSuccess: () => sendMessageSuccess("Ordine cancellato"),
+      const ids = ordini.map((o) => o.id).filter((id) => id != null);
+      deleteOrdini(ids, {
+        onSuccess: ({ riusciti, falliti }) => {
+          clearSelection();
+          if (falliti > 0)
+            sendMessageWarning(
+              `${riusciti} ordini cancellati, ${falliti} non cancellati`,
+            );
+          else
+            sendMessageSuccess(
+              riusciti === 1
+                ? "Ordine cancellato"
+                : `${riusciti} ordini cancellati`,
+            );
+        },
       });
     },
   });
 };
+
+const azioni: Azione[] = [
+  {
+    label: "Modifica",
+    icon: PenToSquare,
+    visible: () =>
+      [
+        Permessi.ARTICOLO.UPDATE,
+        Permessi.ARTICOLO.DATA_CONSEGNA.RICHIESTA.UPDATE,
+        Permessi.ARTICOLO.DATA_CONSEGNA.STIMATA.UPDATE,
+      ].some((p) => isAuthorized(p)) ||
+      (isAuthorized(Permessi.ARTICOLO.DATA_CONSEGNA.MASSIMA.READ) &&
+        isAuthorized(Permessi.ARTICOLO.DATA_CONSEGNA.MASSIMA.UPDATE)),
+    disabled: conEvasiBloccati,
+    run: apriModificaMassiva,
+  },
+  {
+    label: "Cambio stato",
+    icon: Tags,
+    visible: () => isAuthorized(Permessi.ARTICOLO.UPDATE),
+    disabled: conEvasiBloccati,
+    run: apriCambioStato,
+  },
+  {
+    label: "Elimina",
+    icon: Trash,
+    danger: true,
+    visible: () => isAuthorized(Permessi.ARTICOLO.DELETE),
+    run: confermaElimina,
+  },
+];
+
+const azioniMassive = computed(() => azioni.filter((a) => a.visible()));
 </script>
 <template>
   <DataTable
     ref="table"
     :value="ordini"
+    v-model:selection="selection"
+    dataKey="id"
     lazy
     sortMode="multiple"
     removableSort
@@ -166,7 +261,39 @@ const handleElimina = (ordine: OrdineMinimalDto) => {
     :loading="isPending"
   >
     <template #header>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      <!-- Con righe selezionate la barra dei filtri lascia il posto alle azioni massive -->
+      <div v-if="selection.length" class="flex flex-wrap items-center gap-3">
+        <span class="font-medium">
+          {{ selection.length }}
+          {{ selection.length === 1 ? "selezionato" : "selezionati" }}
+        </span>
+        <Button
+          v-for="azione in azioniMassive"
+          :key="azione.label"
+          type="button"
+          variant="outlined"
+          size="small"
+          :severity="azione.danger ? 'danger' : undefined"
+          :disabled="azione.disabled?.(selection)"
+          @click="azione.run(selection)"
+        >
+          <component :is="azione.icon" />
+          {{ azione.label }}
+        </Button>
+        <Button
+          type="button"
+          variant="text"
+          severity="secondary"
+          size="small"
+          class="ml-auto"
+          @click="clearSelection"
+        >
+          <Times />
+          Annulla selezione
+        </Button>
+      </div>
+      <div v-else class="flex flex-wrap gap-3">
+        <!-- <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"> -->
         <Select
           v-model="filters.cliente"
           :options="clienti ?? []"
@@ -175,22 +302,24 @@ const handleElimina = (ordine: OrdineMinimalDto) => {
           filter
           showClear
           fluid
+          class="w-60"
         />
         <InputText
           v-model="filters.numeroOrdine"
           placeholder="Numero ordine"
-          fluid
+          class="w-48"
         />
         <InputText
           v-model="filters.rifOrdineCliente"
           placeholder="Rif. ordine cliente"
-          fluid
+          class="w-48"
         />
         <DatePicker
           v-model="filters.dataOrdine"
           placeholder="Data ordine"
           showClear
-          fluid
+          :fluid="false"
+          class="w-48!"
         />
         <Select
           v-model="filters.stato"
@@ -200,6 +329,7 @@ const handleElimina = (ordine: OrdineMinimalDto) => {
           placeholder="Stato"
           showClear
           fluid
+          class="max-w-48"
         />
 
         <!-- <Button
@@ -221,6 +351,7 @@ const handleElimina = (ordine: OrdineMinimalDto) => {
         </Button>
       </div>
     </template>
+    <Column selectionMode="multiple" headerStyle="width: 3rem" />
     <Column field="cliente" header="Cliente" sortable />
     <Column field="numeroOrdine" header="Numero Ordine" sortable />
     <Column field="rifOrdineCliente" header="Rif. Ordine Cliente" sortable />
@@ -309,8 +440,8 @@ const handleElimina = (ordine: OrdineMinimalDto) => {
           rounded
           size="small"
           variant="text"
-          :disabled="isBloccato(data)"
-          @click="handleCambioStato(data)"
+          :disabled="conEvasiBloccati([data])"
+          @click="apriCambioStato([data])"
           v-tooltip="'Cambio stato'"
           aria-label="Cambio stato"
         >
@@ -323,7 +454,7 @@ const handleElimina = (ordine: OrdineMinimalDto) => {
           rounded
           size="small"
           variant="text"
-          @click="handleElimina(data)"
+          @click="confermaElimina([data])"
           v-tooltip="'Elimina'"
           aria-label="Elimina"
         >
@@ -346,13 +477,21 @@ const handleElimina = (ordine: OrdineMinimalDto) => {
       <div class="flex gap-4">
         <ExclamationTriangle class="shrink-0 text-red-500 text-2xl" />
         <div class="flex flex-col gap-2">
-          <p>
+          <p v-if="daEliminare.length === 1">
             Vuoi eliminare l'ordine
-            <strong>{{ daEliminare?.numeroOrdine }}</strong
+            <strong>{{ daEliminare[0]?.numeroOrdine }}</strong
             >?
           </p>
+          <template v-else>
+            <p>
+              Vuoi eliminare <strong>{{ daEliminare.length }} ordini</strong>?
+            </p>
+            <p class="text-sm text-muted-color max-h-32 overflow-auto">
+              {{ daEliminare.map((o) => o.numeroOrdine).join(", ") }}
+            </p>
+          </template>
           <p class="text-sm">
-            Verranno eliminati anche <strong>tutti i suoi articoli</strong> e i
+            Verranno eliminati anche <strong>tutti gli articoli</strong> e i
             documenti collegati. L'operazione non può essere annullata.
           </p>
         </div>

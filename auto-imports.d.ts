@@ -240,6 +240,7 @@ declare global {
   const ordiniServiceDraft: typeof import('./src/services/_draft/ordini.service.draft').ordiniServiceDraft
   const passwordService: typeof import('./src/services/_generated/password.service').passwordService
   const pausableWatch: typeof import('@vueuse/core').pausableWatch
+  const perOgniId: typeof import('./src/queries/_shared').perOgniId
   const permissionsService: typeof import('./src/services/_generated/permissions.service').permissionsService
   const pianificazioneService: typeof import('./src/services/_generated/pianificazione.service').pianificazioneService
   const presets: typeof import('./src/themes/preset').presets
@@ -380,6 +381,7 @@ declare global {
   const useCausaliNc: typeof import('./src/queries/causali-nc.queries').useCausaliNc
   const useChangeStatoArticoli: typeof import('./src/queries/articoli.queries').useChangeStatoArticoli
   const useChangeStatoOrdine: typeof import('./src/queries/ordini.queries').useChangeStatoOrdine
+  const useChangeStatoOrdini: typeof import('./src/queries/ordini.queries').useChangeStatoOrdini
   const useChecklistArticolo: typeof import('./src/queries/checklist.queries').useChecklistArticolo
   const useChecklistDomandeByCliente: typeof import('./src/queries/checklist.queries').useChecklistDomandeByCliente
   const useChecklistDomandeByTemplate: typeof import('./src/queries/checklist.queries').useChecklistDomandeByTemplate
@@ -451,6 +453,7 @@ declare global {
   const useDeleteNc: typeof import('./src/queries/non-conformita.queries').useDeleteNc
   const useDeleteNota: typeof import('./src/queries/note.queries').useDeleteNota
   const useDeleteOrdine: typeof import('./src/queries/ordini.queries').useDeleteOrdine
+  const useDeleteOrdini: typeof import('./src/queries/ordini.queries').useDeleteOrdini
   const useDeletePermission: typeof import('./src/queries/permissions.queries').useDeletePermission
   const useDeleteRole: typeof import('./src/queries/roles.queries').useDeleteRole
   const useDeleteTableHeader: typeof import('./src/queries/table-headers.queries').useDeleteTableHeader
@@ -572,6 +575,7 @@ declare global {
   const usePatchArticoli: typeof import('./src/queries/articoli.queries').usePatchArticoli
   const usePatchArticolo: typeof import('./src/queries/articoli.queries').usePatchArticolo
   const usePatchCartellino: typeof import('./src/queries/cartellini.queries').usePatchCartellino
+  const usePatchOrdini: typeof import('./src/queries/ordini.queries').usePatchOrdini
   const usePatchTemplate: typeof import('./src/queries/templates.queries').usePatchTemplate
   const usePatchUser: typeof import('./src/queries/users.queries').usePatchUser
   const usePerformanceObserver: typeof import('@vueuse/core').usePerformanceObserver
@@ -979,6 +983,7 @@ declare module 'vue' {
     readonly ordiniServiceDraft: UnwrapRef<typeof import('./src/services/_draft/ordini.service.draft')['ordiniServiceDraft']>
     readonly passwordService: UnwrapRef<typeof import('./src/services/_generated/password.service')['passwordService']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
+    readonly perOgniId: UnwrapRef<typeof import('./src/queries/_shared')['perOgniId']>
     readonly permissionsService: UnwrapRef<typeof import('./src/services/_generated/permissions.service')['permissionsService']>
     readonly pianificazioneService: UnwrapRef<typeof import('./src/services/_generated/pianificazione.service')['pianificazioneService']>
     readonly presets: UnwrapRef<typeof import('./src/themes/preset')['presets']>
@@ -1100,7 +1105,7 @@ declare module 'vue' {
     readonly useCausaliDraft: UnwrapRef<typeof import('./src/composable/useCausaliDraft')['useCausaliDraft']>
     readonly useCausaliNc: UnwrapRef<typeof import('./src/queries/causali-nc.queries')['useCausaliNc']>
     readonly useChangeStatoArticoli: UnwrapRef<typeof import('./src/queries/articoli.queries')['useChangeStatoArticoli']>
-    readonly useChangeStatoOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useChangeStatoOrdine']>
+    readonly useChangeStatoOrdini: UnwrapRef<typeof import('./src/queries/ordini.queries')['useChangeStatoOrdini']>
     readonly useChecklistArticolo: UnwrapRef<typeof import('./src/queries/checklist.queries')['useChecklistArticolo']>
     readonly useChecklistDomandeByCliente: UnwrapRef<typeof import('./src/queries/checklist.queries')['useChecklistDomandeByCliente']>
     readonly useChecklistDomandeByTemplate: UnwrapRef<typeof import('./src/queries/checklist.queries')['useChecklistDomandeByTemplate']>
@@ -1167,6 +1172,7 @@ declare module 'vue' {
     readonly useDeleteNc: UnwrapRef<typeof import('./src/queries/non-conformita.queries')['useDeleteNc']>
     readonly useDeleteNota: UnwrapRef<typeof import('./src/queries/note.queries')['useDeleteNota']>
     readonly useDeleteOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useDeleteOrdine']>
+    readonly useDeleteOrdini: UnwrapRef<typeof import('./src/queries/ordini.queries')['useDeleteOrdini']>
     readonly useDeletePermission: UnwrapRef<typeof import('./src/queries/permissions.queries')['useDeletePermission']>
     readonly useDeleteRole: UnwrapRef<typeof import('./src/queries/roles.queries')['useDeleteRole']>
     readonly useDeleteTableHeader: UnwrapRef<typeof import('./src/queries/table-headers.queries')['useDeleteTableHeader']>
@@ -1277,6 +1283,7 @@ declare module 'vue' {
     readonly usePatchArticoli: UnwrapRef<typeof import('./src/queries/articoli.queries')['usePatchArticoli']>
     readonly usePatchArticolo: UnwrapRef<typeof import('./src/queries/articoli.queries')['usePatchArticolo']>
     readonly usePatchCartellino: UnwrapRef<typeof import('./src/queries/cartellini.queries')['usePatchCartellino']>
+    readonly usePatchOrdini: UnwrapRef<typeof import('./src/queries/ordini.queries')['usePatchOrdini']>
     readonly usePatchTemplate: UnwrapRef<typeof import('./src/queries/templates.queries')['usePatchTemplate']>
     readonly usePatchUser: UnwrapRef<typeof import('./src/queries/users.queries')['usePatchUser']>
     readonly usePerformanceObserver: UnwrapRef<typeof import('@vueuse/core')['usePerformanceObserver']>

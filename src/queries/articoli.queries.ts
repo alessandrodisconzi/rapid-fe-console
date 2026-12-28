@@ -16,6 +16,7 @@ import { cloneDeep } from "lodash-es";
 import {
   DEFAULT_DEBOUNCE_MS,
   hasValue,
+  perOgniId,
   useApiMutation,
   useDebouncedValue,
   type Reactive,
@@ -246,23 +247,6 @@ export const useDeleteArticolo = () =>
     "Errore nella cancellazione dell'articolo",
     articoliAndOrdini,
   );
-
-/**
- * Il backend non ha endpoint bulk per modifica e cancellazione: una chiamata per id,
- * con un solo errore (globale) se falliscono tutte e il conteggio dei falliti altrimenti.
- */
-const perOgniId = async (
-  ids: number[],
-  fn: (id: number) => Promise<unknown>,
-) => {
-  const results = await Promise.allSettled(ids.map(fn));
-  const falliti = results.filter(
-    (r): r is PromiseRejectedResult => r.status === "rejected",
-  );
-  if (falliti.length > 0 && falliti.length === ids.length)
-    throw falliti[0]!.reason;
-  return { riusciti: ids.length - falliti.length, falliti: falliti.length };
-};
 
 /** Stesse modifiche su più articoli: il PATCH lascia invariati i campi assenti. */
 export const usePatchArticoli = () =>

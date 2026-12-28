@@ -9,7 +9,12 @@ import type { PageParams } from "@/services/_shared/paging";
 import { ordiniService } from "@/services/_generated/ordini.service";
 import { ordiniServiceDraft } from "@/services/_draft/ordini.service.draft";
 import { keys } from "./keys";
-import { hasValue, useApiMutation, type Reactive } from "./_shared";
+import {
+  hasValue,
+  perOgniId,
+  useApiMutation,
+  type Reactive,
+} from "./_shared";
 
 export const useOrdini = () =>
   useQuery({
@@ -98,16 +103,35 @@ export const useUpdateOrdine = () =>
   );
 
 /**
- * Cambio di stato: il backend ha solo il PUT, che sostituisce tutto l'ordine.
- * Si rilegge quindi il dettaglio aggiornato e se ne cambia solo lo stato.
+ * Modifica parziale: il backend ha solo il PUT, che sostituisce tutto l'ordine.
+ * Si rilegge quindi il dettaglio aggiornato e si cambiano solo i campi indicati.
  */
-export const useChangeStatoOrdine = () =>
+const modificaCampi = async (id: number, campi: OrdineDto) => {
+  const ordine = await ordiniService.findById(id);
+  return ordiniService.update(id, { ...ordine, ...campi });
+};
+
+/** Stesse modifiche su più ordini: i campi assenti restano invariati. */
+export const usePatchOrdini = () =>
   useApiMutation(
-    async (v: { id: number; stato: string }) => {
-      const ordine = await ordiniService.findById(v.id);
-      return ordiniService.update(v.id, { ...ordine, stato: v.stato });
-    },
-    "Errore nel cambio di stato dell'ordine",
+    (v: { ids: number[]; body: OrdineDto }) =>
+      perOgniId(v.ids, (id) => modificaCampi(id, v.body)),
+    "Errore nell'aggiornamento degli ordini",
+    ordiniAndArticoli,
+  );
+
+export const useChangeStatoOrdini = () =>
+  useApiMutation(
+    (v: { ids: number[]; stato: string }) =>
+      perOgniId(v.ids, (id) => modificaCampi(id, { stato: v.stato })),
+    "Errore nel cambio di stato degli ordini",
+    ordiniAndArticoli,
+  );
+
+export const useDeleteOrdini = () =>
+  useApiMutation(
+    (ids: number[]) => perOgniId(ids, (id) => ordiniService.remove(id)),
+    "Errore nella cancellazione degli ordini",
     ordiniAndArticoli,
   );
 

@@ -22,7 +22,7 @@ import NoteArticoloDialog from "./NoteArticoloDialog.vue";
 import CambioStatoDialog from "./CambioStatoDialog.vue";
 import NuovoCartellinoDialog from "@/components/cartellini/NuovoCartellinoDialog.vue";
 import ModificaArticoloDialog from "./ModificaArticoloDialog.vue";
-import ModificaMassivaDialog from "./ModificaMassivaDialog.vue";
+import ModificaMassivaDialog from "./ModificaMassivaArticoloDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────
 const emptyFilters = () => ({
