@@ -18,6 +18,7 @@ import type { DataTableSortMeta } from "primevue/datatable";
 import type MenuComponent from "primevue/menu";
 import type { MenuItem } from "primevue/menuitem";
 import type { ArticoloMinimalDto } from "@/services/api-schema";
+import ChecklistProgress from "./ChecklistProgress.vue";
 import NoteArticoloDialog from "./NoteArticoloDialog.vue";
 import CambioStatoDialog from "./CambioStatoDialog.vue";
 import NuovoCartellinoDialog from "@/components/cartellini/NuovoCartellinoDialog.vue";
@@ -552,10 +553,11 @@ function toggleMenu(event: Event, articolo: ArticoloMinimalDto) {
     </Column>
     <Column field="checklist" header="Checklist" sortable>
       <template #body="{ data }">
-        <span v-if="data.checklist">
-          {{ data.checklist.risposteObbligatorie }} /
-          {{ data.checklist.domandeObbligatorie }}
-        </span>
+        <ChecklistProgress
+          v-if="data.id != null"
+          :idArticolo="data.id"
+          :checklist="data.checklist"
+        />
       </template>
     </Column>
     <Column field="codiceArticolo" header="Codice Articolo" sortable />

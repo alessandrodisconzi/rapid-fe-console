@@ -31,6 +31,7 @@ declare module 'vue' {
     CertificatiDataTable: typeof import('./src/components/certificati/CertificatiDataTable.vue')['default']
     Checkbox: typeof import('primevue/checkbox')['default']
     ChecklistDomandeEditor: typeof import('./src/components/checklists/ChecklistDomandeEditor.vue')['default']
+    ChecklistProgress: typeof import('./src/components/articoli/ChecklistProgress.vue')['default']
     ChecklistsDataTable: typeof import('./src/components/checklists/ChecklistsDataTable.vue')['default']
     ClienteForm: typeof import('./src/components/clienti/ClienteForm.vue')['default']
     ClientiDataTable: typeof import('./src/components/clienti/ClientiDataTable.vue')['default']
