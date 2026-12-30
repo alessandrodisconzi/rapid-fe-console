@@ -19,6 +19,7 @@ import type MenuComponent from "primevue/menu";
 import type { MenuItem } from "primevue/menuitem";
 import type { ArticoloMinimalDto } from "@/services/api-schema";
 import ChecklistProgress from "./ChecklistProgress.vue";
+import MatricolaCell from "./MatricolaCell.vue";
 import NoteArticoloDialog from "./NoteArticoloDialog.vue";
 import CambioStatoDialog from "./CambioStatoDialog.vue";
 import NuovoCartellinoDialog from "@/components/cartellini/NuovoCartellinoDialog.vue";
@@ -27,6 +28,7 @@ import ModificaMassivaDialog from "./ModificaMassivaArticoloDialog.vue";
 
 // ── Filtri di ricerca ───────────────────────────────────────────────────
 const emptyFilters = () => ({
+  matricola: "",
   rifOrdineCliente: null as number[] | null,
   cliente: null as number[] | null,
   codiceArticolo: null as number[] | null,
@@ -36,6 +38,14 @@ const emptyFilters = () => ({
 });
 const filters = ref(emptyFilters());
 const resetFilters = () => (filters.value = emptyFilters());
+
+// Solo cifre, ma come testo: le matricole superano la precisione di un number.
+// Va agganciata in fase di capture, così InputText legge il valore già ripulito.
+const soloCifre = (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const cifre = input.value.replace(/\D/g, "");
+  if (cifre !== input.value) input.value = cifre;
+};
 
 const { data: clienti } = useClienti();
 const { data: codiciArticolo } = useCodiciArticolo();
@@ -54,6 +64,8 @@ const filterBody = computed<ArticoloFilter>(() => {
       : undefined;
 
   return {
+    // Ricerca parziale: il backend cerca le matricole che contengono il testo
+    matricola: f.matricola || undefined,
     ordine,
     codiceArticolo:
       f.codiceArticolo != null ? { id: f.codiceArticolo } : undefined,
@@ -459,6 +471,15 @@ function toggleMenu(event: Event, articolo: ArticoloMinimalDto) {
               /> </template
           ></DatePicker>
         </InputGroup>
+        <InputText
+          v-model="filters.matricola"
+          placeholder="Matricola"
+          aria-label="Matricola"
+          inputmode="numeric"
+          autocomplete="off"
+          class="w-48"
+          @input.capture="soloCifre"
+        />
         <Select
           v-model="filters.cliente"
           :options="clienti"
@@ -523,7 +544,11 @@ function toggleMenu(event: Event, articolo: ArticoloMinimalDto) {
       </div>
     </template>
     <Column selectionMode="multiple" headerStyle="width: 3rem" />
-    <Column field="matricola" header="Matricola" sortable />
+    <Column field="matricola" header="Matricola" sortable>
+      <template #body="{ data }">
+        <MatricolaCell :articolo="data" />
+      </template>
+    </Column>
     <Column field="stato" header="Stato" sortable>
       <template #body="{ data }">
         <Tag
@@ -561,7 +586,18 @@ function toggleMenu(event: Event, articolo: ArticoloMinimalDto) {
       </template>
     </Column>
     <Column field="codiceArticolo" header="Codice Articolo" sortable />
-    <Column field="descrizioneArticolo" header="Descrizione" sortable />
+    <Column
+      field="descrizioneArticolo"
+      header="Descrizione"
+      sortable
+      class="min-w-25! max-w-48!"
+    >
+      <template #body="{ data }">
+        <span v-if="data.descrizioneArticolo">
+          <TruncatedCell :text="data.descrizioneArticolo"
+        /></span>
+      </template>
+    </Column>
     <Column field="cliente" header="Cliente" sortable />
     <Column field="rifOrdineCliente" header="Rif. Ordine Cliente" sortable />
     <Column field="dataOrdine" header="Data ordine" sortable>

@@ -4,15 +4,21 @@ import {
   useInfiniteQuery,
   useQuery,
 } from "@tanstack/vue-query";
-import type {
-  ArticoloNonConformitaFilter,
-  ArticoloNonConformitaRequestDto,
+import {
+  ActionSubType,
+  ActionType,
+  NotificationType,
+  PaginaName,
+  type ArticoloNonConformitaFilter,
+  type ArticoloNonConformitaMinimalDto,
+  type ArticoloNonConformitaRequestDto,
 } from "@/services/api-schema";
 import type { PageParams } from "@/services/_shared/paging";
 import type { QueryOf } from "@/services/_shared/types";
 import { articoliNonConformitaService } from "@/services/_generated/articoli-non-conformita.service";
+import { notificationsService } from "@/services/_generated/notifications.service";
 import { keys } from "./keys";
-import { hasValue, useApiMutation, type Reactive } from "./_shared";
+import { hasValue, perOgniId, useApiMutation, type Reactive } from "./_shared";
 
 // ── Letture ─────────────────────────────────────────────────────────────
 /** Lista paginata: filtri e pagina nella key → refetch automatico al cambio. */
@@ -125,7 +131,46 @@ export const useDeleteNc = () =>
     ncAndArticoli,
   );
 
-/** Invia la segnalazione agli operatori (genera notifiche). */
+export const useDeleteNcMassiva = () =>
+  useApiMutation(
+    (ids: number[]) =>
+      perOgniId(ids, (id) => articoliNonConformitaService.remove(id)),
+    "Errore nella cancellazione delle NC",
+    ncAndArticoli,
+  );
+
+/**
+ * Segnala una o più NC agli operatori scelti. `notify` avvisa sempre e solo gli
+ * operatori assegnati alla NC: qui si crea la stessa notifica, una per ogni coppia
+ * NC/operatore, senza modificare gli assegnati.
+ */
+export const useSegnalaNc = () =>
+  useApiMutation(
+    (v: {
+      nonConformita: ArticoloNonConformitaMinimalDto[];
+      operatori: number[];
+    }) =>
+      perOgniId(
+        v.nonConformita.flatMap((nc) =>
+          v.operatori.map((operatore) => ({ nc, operatore })),
+        ),
+        ({ nc, operatore }) =>
+          notificationsService.action({
+            notificationType: NotificationType.NC,
+            userIdDestinatario: operatore,
+            title: `NC su articolo ${nc.articolo?.codiceArticolo ?? ""}`.trim(),
+            message: `Problema rilevato su matricola ${nc.articolo?.matricola ?? ""}`.trim(),
+            actionType: ActionType.UPDATE,
+            actionSubType: ActionSubType.NOTIFICATION,
+            paginaName: PaginaName.NON_CONFORMITA,
+            paginaId: nc.id as number,
+          }),
+      ),
+    "Errore nell'invio della segnalazione",
+    [keys.notifications.all],
+  );
+
+/** Invia la segnalazione agli operatori assegnati alla NC (genera notifiche). */
 export const useNotifyNc = () =>
   useApiMutation(
     articoliNonConformitaService.notify,

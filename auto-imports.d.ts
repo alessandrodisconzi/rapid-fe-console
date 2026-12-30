@@ -451,6 +451,7 @@ declare global {
   const useDeleteDestinazione: typeof import('./src/queries/destinazioni.queries').useDeleteDestinazione
   const useDeleteDocumento: typeof import('./src/queries/documenti.queries').useDeleteDocumento
   const useDeleteNc: typeof import('./src/queries/non-conformita.queries').useDeleteNc
+  const useDeleteNcMassiva: typeof import('./src/queries/non-conformita.queries').useDeleteNcMassiva
   const useDeleteNota: typeof import('./src/queries/note.queries').useDeleteNota
   const useDeleteOrdine: typeof import('./src/queries/ordini.queries').useDeleteOrdine
   const useDeleteOrdini: typeof import('./src/queries/ordini.queries').useDeleteOrdini
@@ -623,6 +624,7 @@ declare global {
   const useScriptTag: typeof import('@vueuse/core').useScriptTag
   const useScroll: typeof import('@vueuse/core').useScroll
   const useScrollLock: typeof import('@vueuse/core').useScrollLock
+  const useSegnalaNc: typeof import('./src/queries/non-conformita.queries').useSegnalaNc
   const useSendNotificationAction: typeof import('./src/queries/notifications.queries').useSendNotificationAction
   const useSendNotificationActionUpdate: typeof import('./src/queries/notifications.queries').useSendNotificationActionUpdate
   const useSendNotificationMessage: typeof import('./src/queries/notifications.queries').useSendNotificationMessage
@@ -1170,6 +1172,7 @@ declare module 'vue' {
     readonly useDeleteDestinazione: UnwrapRef<typeof import('./src/queries/destinazioni.queries')['useDeleteDestinazione']>
     readonly useDeleteDocumento: UnwrapRef<typeof import('./src/queries/documenti.queries')['useDeleteDocumento']>
     readonly useDeleteNc: UnwrapRef<typeof import('./src/queries/non-conformita.queries')['useDeleteNc']>
+    readonly useDeleteNcMassiva: UnwrapRef<typeof import('./src/queries/non-conformita.queries')['useDeleteNcMassiva']>
     readonly useDeleteNota: UnwrapRef<typeof import('./src/queries/note.queries')['useDeleteNota']>
     readonly useDeleteOrdine: UnwrapRef<typeof import('./src/queries/ordini.queries')['useDeleteOrdine']>
     readonly useDeleteOrdini: UnwrapRef<typeof import('./src/queries/ordini.queries')['useDeleteOrdini']>
@@ -1325,6 +1328,7 @@ declare module 'vue' {
     readonly useScriptTag: UnwrapRef<typeof import('@vueuse/core')['useScriptTag']>
     readonly useScroll: UnwrapRef<typeof import('@vueuse/core')['useScroll']>
     readonly useScrollLock: UnwrapRef<typeof import('@vueuse/core')['useScrollLock']>
+    readonly useSegnalaNc: UnwrapRef<typeof import('./src/queries/non-conformita.queries')['useSegnalaNc']>
     readonly useSendNotificationAction: UnwrapRef<typeof import('./src/queries/notifications.queries')['useSendNotificationAction']>
     readonly useSendNotificationActionUpdate: UnwrapRef<typeof import('./src/queries/notifications.queries')['useSendNotificationActionUpdate']>
     readonly useSendNotificationMessage: UnwrapRef<typeof import('./src/queries/notifications.queries')['useSendNotificationMessage']>

@@ -94,6 +94,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/non-conformita/[id].documenti': RouteRecordInfo<
+      '/non-conformita/[id].documenti',
+      '/non-conformita/:id/documenti',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/non-conformita/crea': RouteRecordInfo<
       '/non-conformita/crea',
       '/non-conformita/crea',
@@ -332,6 +339,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | never
+    }
+    'src/pages/non-conformita/[id].documenti.vue': {
+      routes:
+        | '/non-conformita/[id].documenti'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
     }
     'src/pages/non-conformita/crea.vue': {
       routes:

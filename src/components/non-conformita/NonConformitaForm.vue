@@ -9,6 +9,7 @@ import {
   type ArticoloNonConformitaDto,
   type ArticoloNonConformitaRequestDto,
 } from "@/services/api-schema";
+import { useOperatoriOptions } from "./non-conformita";
 
 export type NonConformitaFormValues = {
   body: ArticoloNonConformitaRequestDto;
@@ -49,14 +50,8 @@ const causaliOptions = computed(() => {
     : list;
 });
 
-const { data: users, isPending: isLoadingUsers } = useMinimalUsers({
-  enabled: true,
-});
-const userOptions = computed(() =>
-  (users.value ?? [])
-    .filter((u) => u.id != null && !u.cliente)
-    .map((u) => ({ value: u.id!, label: u.fullName || u.username || "" }))
-    .sort((a, b) => a.label.localeCompare(b.label)),
+const { options: userOptions, isPending: isLoadingUsers } = useOperatoriOptions(
+  () => (props.nc?.operatori ?? []).map((o) => o.operatore),
 );
 
 const { isAuthorized } = useAuthorization();

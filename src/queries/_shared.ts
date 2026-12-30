@@ -38,9 +38,9 @@ export function useApiMutation<TData, TVars>(
  * Azioni su più elementi senza endpoint bulk nel backend: una chiamata per id,
  * con un solo errore (globale) se falliscono tutte e il conteggio dei falliti altrimenti.
  */
-export const perOgniId = async (
-  ids: number[],
-  fn: (id: number) => Promise<unknown>,
+export const perOgniId = async <T = number>(
+  ids: T[],
+  fn: (id: T) => Promise<unknown>,
 ) => {
   const results = await Promise.allSettled(ids.map(fn));
   const falliti = results.filter(

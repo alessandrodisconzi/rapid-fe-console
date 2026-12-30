@@ -2,8 +2,8 @@
 import NonConformitaForm, {
   type NonConformitaFormValues,
 } from "@/components/non-conformita/NonConformitaForm.vue";
+import { useUploadAllegatiNc } from "@/components/non-conformita/non-conformita";
 import { useGoBack } from "@/composable/useGoBack";
-import { DocumentEntity } from "@/services/api-schema";
 
 // L'articolo arriva in query: /non-conformita/crea?articolo=123
 const route = useRoute("/non-conformita/crea");
@@ -15,15 +15,8 @@ const idArticolo = computed(() => {
 
 const { data: articolo, isError } = useArticolo(idArticolo);
 
-// Gli allegati della NC sono documenti dell'articolo di tipo DOC_NC
-const { data: tipiDocumento } = useTipiDocumento();
-const idTipoDocumentoNc = computed(
-  () => tipiDocumento.value?.find((t) => t.tipo === "DOC_NC")?.id,
-);
-
 const { mutateAsync: createNc, isPending: isCreating } = useCreateNc();
-const { mutateAsync: uploadDocumenti, isPending: isUploading } =
-  useUploadDocumenti();
+const { upload, isPending: isUploading } = useUploadAllegatiNc();
 const isSaving = computed(() => isCreating.value || isUploading.value);
 
 // Torna da dove si è arrivati (di solito la tabella articoli)
@@ -43,13 +36,7 @@ const onSubmit = async ({ body, files }: NonConformitaFormValues) => {
   // La N.C. esiste già: se gli allegati non vanno lo si dice, ma si esce comunque
   if (files.length && idArticolo.value != null) {
     try {
-      if (idTipoDocumentoNc.value == null) throw new Error("Tipo DOC_NC assente");
-      await uploadDocumenti({
-        entity: DocumentEntity.ARTICOLO,
-        entityId: idArticolo.value,
-        idTipoDocumento: idTipoDocumentoNc.value,
-        files,
-      });
+      await upload(idArticolo.value, files);
     } catch {
       sendMessageWarning(
         "N.C. creata, ma gli allegati non sono stati caricati: caricali dai documenti dell'articolo",
