@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { FilterSlash, InfoCircle, Trash } from "@primeicons/vue";
+import {
+  ChevronLeft,
+  ChevronRight,
+  FilterSlash,
+  InfoCircle,
+  Trash,
+} from "@primeicons/vue";
 import { capitalize } from "lodash-es";
 import type { DataTableSortMeta } from "primevue/datatable";
 
@@ -98,6 +104,13 @@ const confirmDelete = (event: Event, cartellino: CartellinoDto) => {
     },
   });
 };
+
+const previousMonth = () => {
+  month.value = dayjs(month.value).subtract(1, "month").toDate();
+};
+const nextMonth = () => {
+  month.value = dayjs(month.value).add(1, "month").toDate();
+};
 </script>
 <template>
   <DataTable
@@ -124,12 +137,34 @@ const confirmDelete = (event: Event, cartellino: CartellinoDto) => {
           showClear
           class="flex-1 max-w-72"
         />
-        <DatePicker
-          v-model="month"
-          view="month"
-          dateFormat="mm/yy"
-          :manualInput="false"
-        />
+        <InputGroup class="flex-1 max-w-40">
+          <Button
+            severity="secondary"
+            variant="outlined"
+            size="small"
+            class="border-r-0"
+            @click="previousMonth"
+          >
+            <ChevronLeft />
+          </Button>
+          <DatePicker
+            v-model="month"
+            view="month"
+            dateFormat="mm/yy"
+            :manualInput="false"
+            :maxDate="dayjs().toDate()"
+          />
+          <Button
+            severity="secondary"
+            variant="outlined"
+            size="small"
+            class="border-l-0"
+            @click="nextMonth"
+            :disabled="dayjs(month).isSame(dayjs().startOf('month'), 'month')"
+          >
+            <ChevronRight />
+          </Button>
+        </InputGroup>
         <!-- <DatePicker
           v-model="filters.dateFrom"
           placeholder="Data inizio"
