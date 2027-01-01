@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import CaricaOrdiniDialog from "@/components/ordini/CaricaOrdiniDialog.vue";
+import NuovoOrdineDialog from "@/components/ordini/NuovoOrdineDialog.vue";
 import { CloudUpload, Plus } from "@primeicons/vue";
 
 const dialog = useDialog();
+const { isAuthorized } = useAuthorization();
 
 const handleUploadOrdini = () => {
   dialog.open(CaricaOrdiniDialog, {
@@ -11,6 +13,18 @@ const handleUploadOrdini = () => {
       modal: true,
       closable: true,
       style: { width: "40rem" },
+    },
+  });
+};
+
+const handleNuovoOrdine = () => {
+  dialog.open(NuovoOrdineDialog, {
+    props: {
+      header: "Nuovo ordine",
+      modal: true,
+      closable: true,
+      style: { width: "80rem" },
+      breakpoints: { "1400px": "95vw" },
     },
   });
 };
@@ -28,7 +42,10 @@ const handleUploadOrdini = () => {
               Importa
             </Button>
 
-            <Button @click="">
+            <Button
+              v-if="isAuthorized(Permessi.ARTICOLO.CREATE)"
+              @click="handleNuovoOrdine"
+            >
               <Plus />
               Nuovo ordine
             </Button>

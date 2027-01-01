@@ -106,6 +106,7 @@ declare module 'vue' {
     NotificheButton: typeof import('./src/components/notifiche/NotificheButton.vue')['default']
     NotificheCard: typeof import('./src/components/notifiche/NotificheCard.vue')['default']
     NuovoCartellinoDialog: typeof import('./src/components/cartellini/NuovoCartellinoDialog.vue')['default']
+    NuovoOrdineDialog: typeof import('./src/components/ordini/NuovoOrdineDialog.vue')['default']
     OrdiniDataTable: typeof import('./src/components/ordini/OrdiniDataTable.vue')['default']
     OverlayBadge: typeof import('primevue/overlaybadge')['default']
     ParetoChart: typeof import('./src/components/ui/charts/ParetoChart.vue')['default']
