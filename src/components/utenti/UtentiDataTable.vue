@@ -196,7 +196,10 @@ const handleLockUnlockUser = (event: MouseEvent, user: UserDto) => {
     </Column>
     <Column field="lastLogin" header="Ultimo Accesso" sortable>
       <template #body="{ data }">
-        {{ dayjs(data.lastLogin).fromNow() }}
+        <span v-if="data.lastLogin">
+          {{ dayjs(data.lastLogin).fromNow() }}
+        </span>
+        <span v-else class="text-surface-400">Mai</span>
       </template>
     </Column>
     <Column>
