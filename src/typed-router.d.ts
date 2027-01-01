@@ -129,6 +129,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/profilo/account': RouteRecordInfo<
+      '/profilo/account',
+      '/profilo/account',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/profilo/documenti': RouteRecordInfo<
+      '/profilo/documenti',
+      '/profilo/documenti',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/settings/certificati': RouteRecordInfo<
       '/settings/certificati',
       '/settings/certificati',
@@ -375,6 +389,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/pianificazione/index.vue': {
       routes:
         | '/pianificazione/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/profilo/account.vue': {
+      routes:
+        | '/profilo/account'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/profilo/documenti.vue': {
+      routes:
+        | '/profilo/documenti'
       views:
         | never
       pathParamNames:

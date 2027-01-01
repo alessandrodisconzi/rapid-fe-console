@@ -22,6 +22,7 @@ declare global {
   const NotificationType: typeof import('./src/services/api-schema').NotificationType
   const PaginaName: typeof import('./src/services/api-schema').PaginaName
   const PaginaNotificaPath: typeof import('./src/utility/notifiche').PaginaNotificaPath
+  const PasswordAttualeErrataError: typeof import('./src/queries/auth.queries').PasswordAttualeErrataError
   const PasswordStrength: typeof import('./src/services/api-schema').PasswordStrength
   const PathsApiV1NotificationsActionPostParametersQueryPaginaName: (typeof import("./src/services/api-schema"))["PathsApiV1NotificationsActionPostParametersQueryPaginaName"]
   const PathsApiV1NotificationsGetParametersQueryDirection: typeof import('./src/services/api-schema').PathsApiV1NotificationsGetParametersQueryDirection
@@ -379,6 +380,7 @@ declare global {
   const useCartelliniUsersByArticolo: typeof import('./src/queries/cartellini.queries').useCartelliniUsersByArticolo
   const useCausaliDraft: typeof import('./src/composable/useCausaliDraft').useCausaliDraft
   const useCausaliNc: typeof import('./src/queries/causali-nc.queries').useCausaliNc
+  const useChangeMyPassword: typeof import('./src/queries/auth.queries').useChangeMyPassword
   const useChangeStatoArticoli: typeof import('./src/queries/articoli.queries').useChangeStatoArticoli
   const useChangeStatoOrdine: typeof import('./src/queries/ordini.queries').useChangeStatoOrdine
   const useChangeStatoOrdini: typeof import('./src/queries/ordini.queries').useChangeStatoOrdini
@@ -802,6 +804,9 @@ declare global {
   // @ts-ignore
   export type { CounterKind } from './src/queries/articoli.queries'
   import('./src/queries/articoli.queries')
+  // @ts-ignore
+  export type { PasswordAttualeErrataError } from './src/queries/auth.queries'
+  import('./src/queries/auth.queries')
 }
 
 // for vue template auto import
@@ -821,6 +826,7 @@ declare module 'vue' {
     readonly NotificationType: UnwrapRef<typeof import('./src/services/api-schema')['NotificationType']>
     readonly PaginaName: UnwrapRef<typeof import('./src/services/api-schema')['PaginaName']>
     readonly PaginaNotificaPath: UnwrapRef<typeof import('./src/utility/notifiche')['PaginaNotificaPath']>
+    readonly PasswordAttualeErrataError: UnwrapRef<typeof import('./src/queries/auth.queries')['PasswordAttualeErrataError']>
     readonly PasswordStrength: UnwrapRef<typeof import('./src/services/api-schema')['PasswordStrength']>
     readonly PathsApiV1NotificationsGetParametersQueryDirection: UnwrapRef<typeof import('./src/services/api-schema')['PathsApiV1NotificationsGetParametersQueryDirection']>
     readonly Permessi: UnwrapRef<typeof import('./src/utility/permessi')['Permessi']>
@@ -1106,6 +1112,7 @@ declare module 'vue' {
     readonly useCartelliniUsersByArticolo: UnwrapRef<typeof import('./src/queries/cartellini.queries')['useCartelliniUsersByArticolo']>
     readonly useCausaliDraft: UnwrapRef<typeof import('./src/composable/useCausaliDraft')['useCausaliDraft']>
     readonly useCausaliNc: UnwrapRef<typeof import('./src/queries/causali-nc.queries')['useCausaliNc']>
+    readonly useChangeMyPassword: UnwrapRef<typeof import('./src/queries/auth.queries')['useChangeMyPassword']>
     readonly useChangeStatoArticoli: UnwrapRef<typeof import('./src/queries/articoli.queries')['useChangeStatoArticoli']>
     readonly useChangeStatoOrdini: UnwrapRef<typeof import('./src/queries/ordini.queries')['useChangeStatoOrdini']>
     readonly useChecklistArticolo: UnwrapRef<typeof import('./src/queries/checklist.queries')['useChecklistArticolo']>

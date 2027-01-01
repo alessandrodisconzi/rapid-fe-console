@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, SignOut, User } from "@primeicons/vue";
+import { Bell, Folder, SignOut, User } from "@primeicons/vue";
 import type Menu from "primevue/menu";
 
 const router = useRouter();
@@ -21,6 +21,16 @@ const items = ref([
   {
     label: "Account",
     icon: User,
+    command: () => {
+      router.push("/profilo/account");
+    },
+  },
+  {
+    label: "I miei documenti",
+    icon: Folder,
+    command: () => {
+      router.push("/profilo/documenti");
+    },
   },
   {
     label: "Notifiche",

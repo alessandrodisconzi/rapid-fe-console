@@ -41,7 +41,11 @@ const props = withDefaults(
 const { canRead, canDelete } = useDocumentiPermessi();
 
 // ── Dati ────────────────────────────────────────────────────────────────
-const { data: gruppi, isPending } = useDocumentiByEntity(
+const {
+  data: gruppi,
+  isPending,
+  isLoadingError,
+} = useDocumentiByEntity(
   () => props.entity,
   () => props.entityId,
 );
@@ -234,7 +238,8 @@ const carica = () => {
       class="text-muted-color flex flex-col items-center gap-2 py-16"
     >
       <Inbox class="h-12! w-12!" />
-      <span>{{
+      <span v-if="isLoadingError">Impossibile caricare i documenti</span>
+      <span v-else>{{
         documenti.length
           ? "Nessun documento corrisponde ai filtri"
           : "Nessun documento"
