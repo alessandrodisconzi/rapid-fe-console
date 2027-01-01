@@ -90,7 +90,7 @@ export const useAppStore = defineStore(
           { label: "Non conformità", to: "non-conformita" },
           { label: "Qualità", to: "qualita" },
         ].map((s) => ({
-          key: `stat-${s}`,
+          key: `stat-${s.to}`,
           title: s.label,
           to: `/statistiche/${s.to}`,
         })),
@@ -111,7 +111,7 @@ export const useAppStore = defineStore(
           { label: "Permessi", to: "permessi" },
           { label: "Colonne tabelle", to: "colonne-tabelle" },
         ].map((s) => ({
-          key: `stat-${s}`,
+          key: `settings-${s.to}`,
           title: s.label,
           to: `/settings/${s.to}`,
         })),

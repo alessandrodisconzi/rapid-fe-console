@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { Cog } from "@primeicons/vue";
 import type { GanttZoom } from "@/components/ui/charts/gantt";
 import {
   usePianificazioneGantt,
@@ -16,6 +17,8 @@ const optionsRaggruppamento: {
   { label: "Squadra → Cliente", value: "squadra" },
   { label: "Cliente → Squadra", value: "cliente" },
 ];
+
+const { isAuthorized } = useAuthorization();
 
 const zoom = ref<GanttZoom>("week");
 const cliente = ref<number>();
@@ -45,6 +48,17 @@ const listTitle = computed(() =>
       <template #title>
         <div class="flex justify-between">
           <div>Pianificazione</div>
+          <RouterLink
+            v-if="isAuthorized(Permessi.SETTINGS)"
+            to="/pianificazione/configurazione"
+            custom
+            v-slot="{ navigate }"
+          >
+            <Button severity="secondary" @click="navigate">
+              <Cog />
+              Configura
+            </Button>
+          </RouterLink>
         </div>
       </template>
       <template #content>
